@@ -1,4 +1,5 @@
 import { ResponsiveLine } from '@nivo/line';
+import { formatCurrency } from '../../utils/formatCurrency';
 import { sampleLineData } from './sampleData';
 
 const LineChart = ({ payload, isAmountHidden }) => {
@@ -15,7 +16,7 @@ const LineChart = ({ payload, isAmountHidden }) => {
         stacked: false,
         reverse: false,
       }}
-      yFormat=" >-.2f"
+      yFormat={formatCurrency}
       colors={(d) => d.color}
       axisTop={null}
       axisRight={null}
@@ -58,6 +59,23 @@ const LineChart = ({ payload, isAmountHidden }) => {
       pointLabelYOffset={-12}
       enableArea={true}
       useMesh={true}
+      tooltip={({ point }) => (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            background: 'white',
+            padding: '9px 12px',
+            border: '1px solid #ccc',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          <span style={{ width: 12, height: 12, background: point.serieColor }} />
+          <span>{point.data.xFormatted}</span>
+          {!isAmountHidden && <strong>{point.data.yFormatted}</strong>}
+        </div>
+      )}
       legends={[
         {
           dataFrom: 'keys',
