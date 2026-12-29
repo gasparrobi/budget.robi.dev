@@ -72,7 +72,7 @@ const PieChart = ({ payload, isAmountHidden }) => {
             }}
           >
             <div>{e.datum.data.label}</div>
-            <div>{formatCurrency(e.datum.data.value)}</div>
+            {!isAmountHidden && <div>{formatCurrency(e.datum.data.value)}</div>}
             <div>{e.datum.data.percentage}%</div>
           </div>
         );
