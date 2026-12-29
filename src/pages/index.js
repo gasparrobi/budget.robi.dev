@@ -1,67 +1,40 @@
 import Head from 'next/head';
-import Dashboard from '../components/Dashboard';
-import Faq from '../components/Faq';
-import Footer from '../components/Footer';
+import DemoYear from '../components/landing/DemoYear';
+import Hero from '../components/landing/Hero';
+import { Close, DataPromise, Questions, Steps } from '../components/landing/Sections';
+
+const TITLE = 'Budget: kövesd végig a pénzed';
+const DESCRIPTION =
+  'Töltsd fel az OTP-s tranzakcióidat, nézd meg, mire költesz, és állíts be havi keretet. Az adataid a böngésződben maradnak.';
+const URL = 'https://budget.robi.dev';
+const IMAGE = `${URL}/og-image.jpg`;
 
 export default function Home() {
   return (
-    <div>
+    <>
       <Head>
-        <title>Személyes pénzügyi statisztikák (OTP)</title>
-        <meta
-          name="description"
-          content="OTP Bank tranzakciók alapján generált statisztika"
-        />
-
-        <meta itemprop="name" content="Személyes pénzügyi statisztikák (OTP)" />
-        <meta
-          itemprop="description"
-          content="OTP Bank tranzakciók alapján generált statisztika"
-        />
-        <meta itemprop="image" content="https://budget.robi.dev/og-image.jpg" />
-
-        <meta property="og:url" content="https://budget.robi.dev" />
+        <title>{TITLE}</title>
+        <meta name="description" content={DESCRIPTION} />
+        <meta property="og:url" content={URL} />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Személyes pénzügyi statisztikák (OTP)" />
-        <meta
-          property="og:description"
-          content="OTP Bank tranzakciók alapján generált statisztika"
-        />
-        <meta property="og:image" content="https://budget.robi.dev/og-image.jpg" />
-
+        <meta property="og:locale" content="hu_HU" />
+        <meta property="og:title" content={TITLE} />
+        <meta property="og:description" content={DESCRIPTION} />
+        <meta property="og:image" content={IMAGE} />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Személyes pénzügyi statisztikák (OTP)" />
-        <meta
-          name="twitter:description"
-          content="OTP Bank tranzakciók alapján generált statisztika"
-        />
-        <meta name="twitter:image" content="https://budget.robi.dev/og-image.jpg"></meta>
-
+        <meta name="twitter:title" content={TITLE} />
+        <meta name="twitter:description" content={DESCRIPTION} />
+        <meta name="twitter:image" content={IMAGE} />
         <link rel="icon" href="/favicon.ico" />
-        <script
-          async
-          defer
-          data-website-id={process.env.STATS_WEBSITE_ID}
-          src={process.env.STATS_URL}
-        ></script>
       </Head>
-
-      <Dashboard />
-      <Faq />
-      <Footer />
-
-      {/* <footer className={styles.footer}>
-        <a
-          href="https://vercel.com?utm_source=create-next-app&utm_medium=default-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Powered by{" "}
-          <span className={styles.logo}>
-            <Image src="/vercel.svg" alt="Vercel Logo" width={72} height={16} />
-          </span>
-        </a>
-      </footer> */}
-    </div>
+      <main>
+        <Hero />
+        <Steps />
+        <DemoYear />
+        <DataPromise />
+        <Questions />
+      </main>
+      <Close />
+    </>
   );
 }

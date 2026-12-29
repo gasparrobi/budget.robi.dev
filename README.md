@@ -1,33 +1,24 @@
 ![](/public/og-image.jpg?raw=true)
 
-## Mi ez és miért készült ez az oldal?
+## Mi ez, és miért készült?
 
-Ez egy személyes projekt, amelynek célja, hogy segítsen év végén az elmúlt 1 év pénzügyeit különböző szempontok alapján kiértékelni. Mivel én OTP Bank ügyfél vagyok, ezért első körben az oldal csak az OTP bankos kimutatásokat tudja feldolgozni.
+Személyes projekt. Eredetileg arra készült, hogy év végén át lehessen nézni az elmúlt egy év pénzügyeit. Ma már havi kereteket és megtakarítási célokat is beállíthatsz benne.
 
-## Melyek a támogatott Bankok?
+## Melyik bankokkal működik?
 
-Jelenleg csak az OTP Bank támogatott.
+Jelenleg csak az OTP Bank xlsx formátumú kimutatásával.
 
-## Biztonságosban vannak az adataim?
+## Biztonságban vannak az adataim?
 
-Az oldal csak kliens oldali logikát tartalmaz. A kliens oldali használat azt jelenti, hogy a fájlokat a böngészőben futó JavaScript vagy egyéb kód használja,
-de nem kerülnek továbbításra semmilyen szerverre. Ebben az esetben a fájlok csak a böngészőben vannak tárolva, és nem érik el őket külső személyek.
-Tehát betöltés után akár internetkapcsolat nélkül is használhatod az oldalt.<br> Ezen kívül a forráskód nyíltan elérhető
-a <a href="https://github.com/gasparrobi/budget.robi.dev" target="_blank" rel="noreferrer noopener">Githubon</a>.
+A tranzakcióid a böngésződben tárolódnak, és nem kerülnek szerverre. Aki használja a gépeden ezt a böngészőprofilt, láthatja őket, ezért közös gépen töröld az adatokat, ha végeztél.
 
-## Hogyan tudom letölteni az OTPs tranzakcióimat?
+## Hogyan töltöm le az OTP-s tranzakcióimat?
 
-Az <a href="https://internetbank.otpbank.hu/" target="_blank" rel="noreferrer noopener">OTP InternetBankból</a>
-letöltheted a tranzakcióidat. Belépés után navigálj a "számlatörténet" menüpontra, majd
-a "Tranzakciók letöltése" gombra kattintva - a dátumok megadása után - letöltheted az excel file-t
+Lépj be az [OTP InternetBankba](https://internetbank.otpbank.hu/), nyisd meg a Számlatörténet menüpontot, majd kattints a Tranzakciók letöltése gombra. A dátumok megadása után letöltheted az xlsx fájlt.
 
-## Feltöltés után nem valósak az adatok, hiányosak az egyes kategóriákban lévő tranzakciók, miért?
+## Miért van rossz kategóriában néhány tranzakció?
 
-Előfordulhat, hogy az OTP nem tudja az egyes tranzakciókat automatikusan kategorizálni vagy egyes tranzakciók rosszul kerültek kategorizálásra.
-Érdemes tehát már az OTP applikációban vagy az internetbankban helyesen kategorizálni az egyes elemeket.<br />
-Arra is van lehetőség, hogy a már letöltött xlsx fájlban manuálisan módosítsuk az egyes tranzakciókhoz tartozó költési kategóriákat.<br /> <br />
-Fontos tudni, hogy aki rendelkezik hitelkártyával, azoknak a hitelkártya törlesztési tranzakciói megjelenhetek a bevételi és a kiadási oldalon is.
-Így ezeket érdemes manuálisan törölni a letöltött xlsx fájlból hiszen ezek torzítják az össz bevétel/kiadás értéket.
+A kategóriákat a banki fájlból vesszük át, és az OTP nem mindig sorolja be jól a tételeket. A Tranzakciók oldalon átteheted őket máshová, akár egy partner összes tételét egyszerre. A hitelkártya törlesztését ugyanitt, a Kihagyás gombbal veheted ki a számításból.
 
 ---
 
@@ -48,5 +39,11 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+Run the tests:
+
+```bash
+node --test tests/
+```
 
 ---

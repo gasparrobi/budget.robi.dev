@@ -16,7 +16,7 @@ Only OTP Bank customers can use it with their own data today. OTP is the first s
 
 Help people actively budget: see where their money went, then plan and steer what comes next.
 
-The product began as the author's personal year-end review of OTP transactions, and the current site still does only the looking back. Active budgeting is the confirmed direction, not a shipped capability. Success means users can act on their spending, not just view a summary of it.
+The product began as the author's personal year-end review of OTP transactions. Limits, goals and corrections now make it a budgeting tool. Success means users can act on their spending, not just view a summary of it.
 
 ## Positioning
 
@@ -27,28 +27,26 @@ This describes the current mechanism. The long-term claim depends on the open ba
 ## Operating Context
 
 - The user signs in to OTP InternetBank, opens "számlatörténet", picks dates, downloads the transactions as xlsx, then selects or drops the file on the site.
-- Results depend on the bank's categorization. The FAQ currently tells users to correct categories in the OTP app, or edit the xlsx by hand.
-- Credit card repayments can appear as both income and expense and distort totals. The FAQ currently tells users to delete those rows by hand.
+- Results start from the bank's categorization. Users correct it in the app, for one transaction or for every transaction of a partner.
+- Credit card repayments can appear as both income and expense and distort totals. Users exclude them in the app.
 
 ## Capabilities and Constraints
 
 ### Available today
 
-- Import of one OTP xlsx file. Only the first sheet is read, and each upload replaces the previous one.
-- Total income and total expense; top categories by amount and by transaction count; top partners by amount and by count; spending breakdown by category; monthly income and expense trend.
+- Two pages: the landing page at `/` and the app at `/app`. The app opens on demo data until the user imports something; `/app?demo` always shows the demo and never changes saved data.
+- Several OTP xlsx imports. Only the first sheet is read. Overlapping transactions count once, and each import can be removed.
+- Income, expense and balance for the whole period or one month; monthly trend; running spend within a month against the previous one; spending by category; top partners by amount or count.
+- Monthly limits per category, savings goals with the monthly amount needed, recategorizing, and excluding transactions from totals.
 - "Összegek elrejtése" hides amounts for viewing around other people.
-- "Adatok törlése" removes the stored data and returns to the demo.
+- "Minden adat törlése" removes everything stored and returns to the demo.
 - The parser depends on these OTP column names: `Tranzakció dátuma`, `Bejövő/Kimenő`, `Összeg`, `Költési kategória`, `Partner neve`.
 - Amounts are formatted as HUF in the `hu-HU` locale.
 - Next.js static export; no backend is used by the product.
 
 ### Planned, not built
 
-- Monthly limits per spending category, compared with actual spending.
-- Savings goals with progress.
-- Recategorizing and excluding transactions in the app.
-- Adding exports over time to build a history.
-- Support for banks other than OTP. Which banks, and in what order, is undecided.
+- Support for banks other than OTP. Which banks, and in what order, is undecided. New formats go in `src/lib/banks`.
 
 ### Open decisions
 
@@ -60,13 +58,13 @@ This describes the current mechanism. The long-term claim depends on the open ba
 
 - Demo data comes first: a visitor sees a working dashboard with sample numbers before uploading anything, and is told clearly that it is demo data.
 
-No product name, logo or voice has been confirmed. The site is identified by its domain, budget.robi.dev, and the title "Személyes pénzügyi statisztikák (OTP)".
+No product name, logo or voice has been confirmed. The site is identified by its domain, budget.robi.dev, and the wordmark "Budget".
 
 ## Evidence on Hand
 
-- Demo dataset: `src/components/Chart/sampleData.js`. It is fictional and covers 2022.
-- FAQ copy covering purpose, supported banks, data handling, export steps and data quality: `src/components/Faq.jsx`, also in `README.md`.
-- Share image showing the current dashboard: `public/og-image.jpg`.
+- Demo dataset: `src/lib/demo.js`. It is fictional and covers the last 12 complete months.
+- FAQ copy covering purpose, supported banks, data handling, export steps and data quality: `src/components/landing/Sections.jsx`, also in `README.md`.
+- Share image showing the landing page: `public/og-image.jpg`.
 - Public source: https://github.com/gasparrobi/budget.robi.dev
 
 There are no testimonials, user counts, press, security audits, or bank partnerships or endorsements. Do not invent or imply any, including an affiliation with OTP Bank.

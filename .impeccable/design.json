@@ -1,0 +1,503 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T08:07:55Z",
+  "title": "Design System: Budget",
+  "extensions": {
+    "colorMeta": {
+      "action": {
+        "role": "primary",
+        "displayName": "Action Blue",
+        "canonical": "#0857b7",
+        "tonalRamp": [
+          "oklch(15% 0.075 257.6)",
+          "oklch(27% 0.117 257.6)",
+          "oklch(39% 0.150 257.6)",
+          "oklch(51% 0.167 257.6)",
+          "oklch(63% 0.167 257.6)",
+          "oklch(74% 0.134 257.6)",
+          "oklch(85% 0.084 257.6)",
+          "oklch(95% 0.033 257.6)"
+        ]
+      },
+      "action-dark": {
+        "role": "primary",
+        "displayName": "Deep Action Blue",
+        "canonical": "#06458f",
+        "tonalRamp": [
+          "oklch(15% 0.061 256.8)",
+          "oklch(27% 0.095 256.8)",
+          "oklch(39% 0.122 256.8)",
+          "oklch(51% 0.136 256.8)",
+          "oklch(63% 0.136 256.8)",
+          "oklch(74% 0.109 256.8)",
+          "oklch(85% 0.068 256.8)",
+          "oklch(95% 0.027 256.8)"
+        ]
+      },
+      "route-green": {
+        "role": "secondary",
+        "displayName": "Route Green",
+        "canonical": "#08984a",
+        "tonalRamp": [
+          "oklch(15% 0.071 151.0)",
+          "oklch(27% 0.111 151.0)",
+          "oklch(39% 0.142 151.0)",
+          "oklch(51% 0.158 151.0)",
+          "oklch(63% 0.158 151.0)",
+          "oklch(74% 0.126 151.0)",
+          "oklch(85% 0.079 151.0)",
+          "oklch(95% 0.032 151.0)"
+        ]
+      },
+      "route-blue": {
+        "role": "secondary",
+        "displayName": "Route Blue",
+        "canonical": "#0067c8",
+        "tonalRamp": [
+          "oklch(15% 0.077 254.9)",
+          "oklch(27% 0.120 254.9)",
+          "oklch(39% 0.154 254.9)",
+          "oklch(51% 0.171 254.9)",
+          "oklch(63% 0.171 254.9)",
+          "oklch(74% 0.137 254.9)",
+          "oklch(85% 0.085 254.9)",
+          "oklch(95% 0.034 254.9)"
+        ]
+      },
+      "route-red": {
+        "role": "secondary",
+        "displayName": "Route Red",
+        "canonical": "#e8262c",
+        "tonalRamp": [
+          "oklch(15% 0.101 26.3)",
+          "oklch(27% 0.158 26.3)",
+          "oklch(39% 0.203 26.3)",
+          "oklch(51% 0.225 26.3)",
+          "oklch(63% 0.225 26.3)",
+          "oklch(74% 0.180 26.3)",
+          "oklch(85% 0.113 26.3)",
+          "oklch(95% 0.045 26.3)"
+        ]
+      },
+      "route-yellow": {
+        "role": "secondary",
+        "displayName": "Route Yellow",
+        "canonical": "#f8c808",
+        "tonalRamp": [
+          "oklch(15% 0.078 91.1)",
+          "oklch(27% 0.121 91.1)",
+          "oklch(39% 0.156 91.1)",
+          "oklch(51% 0.173 91.1)",
+          "oklch(63% 0.173 91.1)",
+          "oklch(74% 0.138 91.1)",
+          "oklch(85% 0.086 91.1)",
+          "oklch(95% 0.035 91.1)"
+        ]
+      },
+      "route-other": {
+        "role": "neutral",
+        "displayName": "Other Grey",
+        "canonical": "#98a1ad",
+        "tonalRamp": [
+          "oklch(15% 0.009 255.6)",
+          "oklch(27% 0.014 255.6)",
+          "oklch(39% 0.018 255.6)",
+          "oklch(51% 0.020 255.6)",
+          "oklch(63% 0.020 255.6)",
+          "oklch(74% 0.016 255.6)",
+          "oklch(85% 0.010 255.6)",
+          "oklch(95% 0.004 255.6)"
+        ]
+      },
+      "ok": {
+        "role": "tertiary",
+        "displayName": "Within Green",
+        "canonical": "#0b7038",
+        "tonalRamp": [
+          "oklch(15% 0.055 151.8)",
+          "oklch(27% 0.086 151.8)",
+          "oklch(39% 0.110 151.8)",
+          "oklch(51% 0.123 151.8)",
+          "oklch(63% 0.123 151.8)",
+          "oklch(74% 0.098 151.8)",
+          "oklch(85% 0.061 151.8)",
+          "oklch(95% 0.025 151.8)"
+        ]
+      },
+      "warn": {
+        "role": "tertiary",
+        "displayName": "Near Amber",
+        "canonical": "#8f5200",
+        "tonalRamp": [
+          "oklch(15% 0.051 63.3)",
+          "oklch(27% 0.079 63.3)",
+          "oklch(39% 0.102 63.3)",
+          "oklch(51% 0.114 63.3)",
+          "oklch(63% 0.114 63.3)",
+          "oklch(74% 0.091 63.3)",
+          "oklch(85% 0.057 63.3)",
+          "oklch(95% 0.023 63.3)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Over Red",
+        "canonical": "#b3161b",
+        "tonalRamp": [
+          "oklch(15% 0.085 26.8)",
+          "oklch(27% 0.132 26.8)",
+          "oklch(39% 0.169 26.8)",
+          "oklch(51% 0.188 26.8)",
+          "oklch(63% 0.188 26.8)",
+          "oklch(74% 0.151 26.8)",
+          "oklch(85% 0.094 26.8)",
+          "oklch(95% 0.038 26.8)"
+        ]
+      },
+      "danger-dark": {
+        "role": "tertiary",
+        "displayName": "Deep Over Red",
+        "canonical": "#8c0f13",
+        "tonalRamp": [
+          "oklch(15% 0.071 26.8)",
+          "oklch(27% 0.110 26.8)",
+          "oklch(39% 0.141 26.8)",
+          "oklch(51% 0.157 26.8)",
+          "oklch(63% 0.157 26.8)",
+          "oklch(74% 0.126 26.8)",
+          "oklch(85% 0.079 26.8)",
+          "oklch(95% 0.031 26.8)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0a0b0f",
+        "tonalRamp": [
+          "oklch(15% 0.004 274.3)",
+          "oklch(27% 0.006 274.3)",
+          "oklch(39% 0.008 274.3)",
+          "oklch(51% 0.009 274.3)",
+          "oklch(63% 0.009 274.3)",
+          "oklch(74% 0.007 274.3)",
+          "oklch(85% 0.004 274.3)",
+          "oklch(95% 0.002 274.3)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "canonical": "#5b6573",
+        "tonalRamp": [
+          "oklch(15% 0.011 256.8)",
+          "oklch(27% 0.018 256.8)",
+          "oklch(39% 0.023 256.8)",
+          "oklch(51% 0.026 256.8)",
+          "oklch(63% 0.026 256.8)",
+          "oklch(74% 0.020 256.8)",
+          "oklch(85% 0.013 256.8)",
+          "oklch(95% 0.005 256.8)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e4e8ee",
+        "tonalRamp": [
+          "oklch(15% 0.004 258.3)",
+          "oklch(27% 0.006 258.3)",
+          "oklch(39% 0.008 258.3)",
+          "oklch(51% 0.009 258.3)",
+          "oklch(63% 0.009 258.3)",
+          "oklch(74% 0.007 258.3)",
+          "oklch(85% 0.005 258.3)",
+          "oklch(95% 0.002 258.3)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Line",
+        "canonical": "#848e9c",
+        "tonalRamp": [
+          "oklch(15% 0.010 257.5)",
+          "oklch(27% 0.015 257.5)",
+          "oklch(39% 0.019 257.5)",
+          "oklch(51% 0.021 257.5)",
+          "oklch(63% 0.021 257.5)",
+          "oklch(74% 0.017 257.5)",
+          "oklch(85% 0.011 257.5)",
+          "oklch(95% 0.004 257.5)"
+        ]
+      },
+      "track": {
+        "role": "neutral",
+        "displayName": "Track",
+        "canonical": "#e4e8ee",
+        "tonalRamp": [
+          "oklch(15% 0.004 258.3)",
+          "oklch(27% 0.006 258.3)",
+          "oklch(39% 0.008 258.3)",
+          "oklch(51% 0.009 258.3)",
+          "oklch(63% 0.009 258.3)",
+          "oklch(74% 0.007 258.3)",
+          "oklch(85% 0.005 258.3)",
+          "oklch(95% 0.002 258.3)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Pale Ground",
+        "canonical": "#f5f7fa",
+        "tonalRamp": [
+          "oklch(15% 0.002 258.3)",
+          "oklch(27% 0.003 258.3)",
+          "oklch(39% 0.004 258.3)",
+          "oklch(51% 0.005 258.3)",
+          "oklch(63% 0.005 258.3)",
+          "oklch(74% 0.004 258.3)",
+          "oklch(85% 0.002 258.3)",
+          "oklch(95% 0.001 258.3)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0.0)",
+          "oklch(27% 0.000 0.0)",
+          "oklch(39% 0.000 0.0)",
+          "oklch(51% 0.000 0.0)",
+          "oklch(63% 0.000 0.0)",
+          "oklch(74% 0.000 0.0)",
+          "oklch(85% 0.000 0.0)",
+          "oklch(95% 0.000 0.0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The landing headline."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Landing section headings."
+      },
+      "view-title": {
+        "displayName": "View title",
+        "purpose": "The page heading and totals in the app."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel headings and FAQ questions."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text at normal width."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, field labels, navigation and status."
+      }
+    },
+    "shadows": [
+      {
+        "name": "chart-tooltip",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "the chart tooltip, which floats over data."
+      },
+      {
+        "name": "switch-thumb",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "purpose": "the thumb of the hide-amounts switch."
+      }
+    ],
+    "motion": [
+      {
+        "name": "line-run-in",
+        "value": "1s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Landing route lines run in from the left once; absent with reduced motion."
+      },
+      {
+        "name": "state-color",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Hover and state colour changes in the app and lower landing sections; the first landing screen uses 150ms ease."
+      },
+      {
+        "name": "bar-width",
+        "value": "200ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Limit and goal bars after a value changes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "landing-nav",
+        "value": "560px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "landing-steps",
+        "value": "900px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action in a view.",
+      "html": "<button class=\"ds-btn-primary\">Keret beállítása</button>",
+      "css": ".ds-btn-primary{font-family:'Encode Sans',system-ui,sans-serif;min-height:40px;padding:0 16px;border:0;border-radius:8px;font-size:14px;font-weight:600;line-height:20px;cursor:pointer;transition:background-color .15s,border-color .15s;background:#0857b7;color:#fff;}.ds-btn-primary:hover{background:#06458f}.ds-btn-primary:focus-visible{outline:2px solid #0857b7;outline-offset:2px}.ds-btn-primary:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "A second choice beside the main action.",
+      "html": "<button class=\"ds-btn-outline\">Mégse</button>",
+      "css": ".ds-btn-outline{font-family:'Encode Sans',system-ui,sans-serif;min-height:40px;padding:0 16px;border:0;border-radius:8px;font-size:14px;font-weight:600;line-height:20px;cursor:pointer;transition:background-color .15s,border-color .15s;background:#fff;color:#0a0b0f;border:1px solid #848e9c;}.ds-btn-outline:hover{border-color:#0a0b0f}.ds-btn-outline:focus-visible{outline:2px solid #0857b7;outline-offset:2px}.ds-btn-outline:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Small actions inside panels and rows.",
+      "html": "<button class=\"ds-btn-quiet\">Módosítás</button>",
+      "css": ".ds-btn-quiet{font-family:'Encode Sans',system-ui,sans-serif;min-height:40px;padding:0 16px;border:0;border-radius:8px;font-size:14px;font-weight:600;line-height:20px;cursor:pointer;transition:background-color .15s,border-color .15s;background:transparent;color:#0857b7;}.ds-btn-quiet:hover{background:rgb(8 87 183 / .1)}.ds-btn-quiet:focus-visible{outline:2px solid #0857b7;outline-offset:2px}.ds-btn-quiet:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Confirms a deletion after the question.",
+      "html": "<button class=\"ds-btn-danger\">Igen, törlöm</button>",
+      "css": ".ds-btn-danger{font-family:'Encode Sans',system-ui,sans-serif;min-height:40px;padding:0 16px;border:0;border-radius:8px;font-size:14px;font-weight:600;line-height:20px;cursor:pointer;transition:background-color .15s,border-color .15s;background:#b3161b;color:#fff;}.ds-btn-danger:hover{background:#8c0f13}.ds-btn-danger:focus-visible{outline:2px solid #0857b7;outline-offset:2px}.ds-btn-danger:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above, one-line field below.",
+      "html": "<label class=\"ds-field\">Havi keret (Ft)<input class=\"ds-input\" inputmode=\"numeric\" placeholder=\"60 000\"></label>",
+      "css": ".ds-field{font-family:'Encode Sans',system-ui,sans-serif;display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#0a0b0f}.ds-input{font:400 14px/20px 'Encode Sans',system-ui,sans-serif;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1px solid #848e9c;border-radius:8px;background:#fff;color:#0a0b0f}.ds-input::placeholder{color:#5b6573;opacity:1}.ds-input:focus{outline:0;border-color:#0857b7;box-shadow:0 0 0 1px #0857b7}"
+    },
+    {
+      "name": "App Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Sidebar items; the current one is tinted blue. Shown without the outline icons.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Nézetek\"><a class=\"ds-nav-item\" href=\"#\" aria-current=\"page\">Áttekintés</a><a class=\"ds-nav-item\" href=\"#\">Tranzakciók</a><a class=\"ds-nav-item\" href=\"#\">Keretek</a></nav>",
+      "css": ".ds-nav{font-family:'Encode Sans',system-ui,sans-serif;display:flex;flex-direction:column;gap:4px;width:208px;background:#fff}.ds-nav-item{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:600;color:#0a0b0f;text-decoration:none;transition:background-color .15s,color .15s}.ds-nav-item:hover{background:#f5f7fa}.ds-nav-item[aria-current]{background:rgb(8 87 183 / .1);color:#0857b7}.ds-nav-item:focus-visible{outline:2px solid #0857b7;outline-offset:2px}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "The white container for every app section.",
+      "html": "<section class=\"ds-panel\"><h2 class=\"ds-panel-title\">Partnerek</h2><p class=\"ds-panel-text\">12 tranzakció</p></section>",
+      "css": ".ds-panel{font-family:'Encode Sans',system-ui,sans-serif;padding:24px;border:1px solid #e4e8ee;border-radius:12px;background:#fff;color:#0a0b0f}.ds-panel-title{margin:0 0 20px;font-size:18px;font-weight:700;line-height:28px}.ds-panel-text{margin:0;font-size:14px;color:#5b6573}"
+    },
+    {
+      "name": "Demo Strip",
+      "kind": "custom",
+      "refersTo": "demo-strip",
+      "description": "Says that the numbers in view are made up.",
+      "html": "<div class=\"ds-demo\"><p class=\"ds-demo-text\"><strong>Demó adatokat látsz.</strong> Kitalált számok, nyugodtan kipróbálhatsz mindent.</p><button class=\"ds-demo-btn\">Kivonat feltöltése</button></div>",
+      "css": ".ds-demo{font-family:'Encode Sans',system-ui,sans-serif;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-radius:12px;background:#f8c808;color:#0a0b0f}.ds-demo-text{margin:0;font-size:14px}.ds-demo-btn{font-family:'Encode Sans',system-ui,sans-serif;min-height:40px;padding:0 16px;border:0;border-radius:8px;font-size:14px;font-weight:600;line-height:20px;cursor:pointer;transition:background-color .15s,border-color .15s;background:#0a0b0f;color:#fff;}.ds-demo-btn:hover{background:rgb(10 11 15 / .8)}.ds-demo-btn:focus-visible{outline:2px solid #0a0b0f;outline-offset:2px}.ds-demo-btn:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Limit Line, Over",
+      "kind": "custom",
+      "refersTo": "limit-track",
+      "description": "Spending against a monthly limit, here past the station.",
+      "html": "<div class=\"ds-limit\"><div class=\"ds-limit-row\"><strong>Vendéglátás</strong><span class=\"ds-limit-over\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-8-5a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0v-4.5A.75.75 0 0 1 10 5Zm0 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z\" clip-rule=\"evenodd\"/></svg>Keret felett</span></div><div class=\"ds-limit-bar\" aria-hidden=\"true\"><i class=\"ds-limit-track\"></i><i class=\"ds-limit-fill\"></i><i class=\"ds-limit-hatch\"></i><i class=\"ds-limit-station\"></i></div><div class=\"ds-limit-row ds-limit-small\"><span><b>67 120 Ft</b> / 60 000 Ft (112%)</span><span>Túllépés: 7120 Ft</span></div></div>",
+      "css": ".ds-limit{font-family:'Encode Sans',system-ui,sans-serif;max-width:360px;color:#0a0b0f}.ds-limit-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}.ds-limit-row strong{font-weight:600}.ds-limit-over{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:#b3161b}.ds-limit-bar{position:relative;height:20px;margin:12px 0}.ds-limit-bar i{position:absolute;box-sizing:border-box}.ds-limit-track,.ds-limit-fill{top:6px;left:0;height:8px;border-radius:9999px}.ds-limit-track{right:0;background:#e4e8ee}.ds-limit-fill{width:80%;background:#0067c8;transition:width .2s}.ds-limit-hatch{top:0;left:80%;width:max(9.5%,18px);height:20px;border:2px solid #b3161b;border-radius:0 9999px 9999px 0;background:repeating-linear-gradient(120deg,#b3161b 0 5px,#fff 5px 8px)}.ds-limit-station{top:0;left:80%;width:20px;height:20px;transform:translateX(-50%);border:3px solid #0a0b0f;border-radius:50%;background:#fff}.ds-limit-small{font-size:14px;color:#5b6573;font-variant-numeric:tabular-nums}.ds-limit-small b{font-weight:600;color:#0a0b0f}@media(prefers-reduced-motion:reduce){.ds-limit-fill{transition:none}}"
+    },
+    {
+      "name": "Route Line",
+      "kind": "custom",
+      "refersTo": "route-blue",
+      "description": "One landing line: stations, then a limit station.",
+      "html": "<svg class=\"ds-route\" viewBox=\"0 0 320 60\" role=\"img\" aria-label=\"Vonal állomásokkal és keretállomással\"><path d=\"M0 30H280\" stroke=\"#0067c8\" stroke-width=\"25\"/><g fill=\"#fff\" stroke=\"#0a0b0f\" stroke-width=\"4.5\"><circle cx=\"70\" cy=\"30\" r=\"13\"/><circle cx=\"145\" cy=\"30\" r=\"13\"/><circle cx=\"220\" cy=\"30\" r=\"13\"/><circle cx=\"280\" cy=\"30\" r=\"22\"/></g><circle cx=\"280\" cy=\"30\" r=\"13\" fill=\"#0067c8\"/></svg>",
+      "css": ".ds-route{display:block;width:320px;max-width:100%}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Metro Map of Your Money",
+    "overview": "Money moves along lines, and each line runs to a limit. The landing page draws this as a Budapest metro map: thick, flat lines with rounded bends, white stations with dark outlines, and a larger station where a monthly limit sits. The ground is white, the text is near-black, and the colours are plain and strong.\n\nThe app is a conventional finance app. It keeps the landing page's typeface, blue and category colours, but uses familiar panels, lists, forms and charts. The map appears there once, at working size, as the limit line. Persuasion belongs to the landing page; in the app, finding and changing numbers comes first.\n\nMotion is rare. On the landing page the route lines run in from the left once, over 1 second. Everything else is a short response to a change: 150ms for colours and 200ms for bar widths. When the visitor prefers reduced motion, the lines are simply there and transitions are effectively off.",
+    "keyCharacteristics": [
+      "One typeface, Encode Sans, served from the site itself",
+      "Flat colour, with thick rounded lines and outlined stations on the landing page",
+      "Four fixed category colours, and grey for every other category",
+      "White panels with thin borders on a pale ground in the app",
+      "Limit status given in words with an icon, never by colour alone"
+    ],
+    "rules": [
+      {
+        "name": "The Four Lines Rule",
+        "body": "The four largest spending categories take green, blue, red, yellow, in that order. All others are grey. Rank comes from all counted transactions, never from the current month or filter, so a category looks the same in every view.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Line, One Colour Rule",
+        "body": "A line keeps its colour from start to end. Lines in a bundle keep their order and never cross.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Blues Rule",
+        "body": "Action Blue is for things people can press. Route Blue is for lines and data.",
+        "section": "colors"
+      },
+      {
+        "name": "The Width Rule",
+        "body": "Text is set at normal width. Landing headings are set at 92% with `font-stretch`. App headings stay at normal width.",
+        "section": "typography"
+      },
+      {
+        "name": "The Steady Figures Rule",
+        "body": "Amounts in lists, tables, limits and charts use tabular figures. Columns of amounts align right.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Panel Rule",
+        "body": "Panels are separated by border and ground, not by shadow. Only something that floats over content casts one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do take category colours from the shared colour function, so the same category matches in every view.",
+      "Do give every limit status an icon and words as well as a colour.",
+      "Do show overspending as a hatched section past the station, leaving the category line in its own colour.",
+      "Do show every displayed amount through the shared amount component, so hiding amounts covers it.",
+      "Do write a name or value beside each coloured line, bar or dot. Yellow and grey are too faint on white to carry meaning alone.",
+      "Do keep demo figures labelled as demo data.",
+      "Do make the page complete without motion."
+    ],
+    "donts": [
+      "Don't change a line's colour partway along or let lines cross.",
+      "Don't give a fifth category a new colour; it is grey.",
+      "Don't rank category colours by the current month or filter.",
+      "Don't use the bright route colours for text. Use the darker status colours or ink.",
+      "Don't bring the large route map into the app; the limit line is its working form.",
+      "Don't add entrance animations beyond the landing page's single line run-in.",
+      "Don't add shadows to panels or buttons."
+    ]
+  }
+}
