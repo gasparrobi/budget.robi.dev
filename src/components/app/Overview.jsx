@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { formatMonth, formatPercent } from '../../lib/format';
 import { groupExpenses, limitProgress, monthOf, monthly, totals } from '../../lib/stats';
+import useRankMotion from '../../hooks/useRankMotion';
 import Amount from './Amount';
 import { monthlyChart } from './charts';
 import CategoryChart from './CategoryChart';
@@ -72,11 +73,16 @@ export default function Overview({
         .slice(0, 6),
     [visible, partnerOrder]
   );
-  const limitItems = limitMonth
-    ? limitProgress(transactions, limits, limitMonth).sort(
-        (a, b) => b.spent / b.limit - a.spent / a.limit
-      )
-    : [];
+  const limitItems = useMemo(
+    () =>
+      limitMonth
+        ? limitProgress(transactions, limits, limitMonth)
+            .sort((a, b) => b.spent / b.limit - a.spent / a.limit)
+            .slice(0, 4)
+        : [],
+    [transactions, limits, limitMonth]
+  );
+  const limitList = useRankMotion(limitItems);
 
   const chart = useMemo(() => {
     if (!isMonth) {
@@ -155,7 +161,7 @@ export default function Overview({
       <Panel
         title="Havi keretek"
         action={
-          <Button variant="quiet" onClick={() => onOpen('keretek')}>
+          <Button variant="quiet" className="-mr-4" onClick={() => onOpen('keretek')}>
             Szerkesztés
           </Button>
         }
@@ -163,13 +169,15 @@ export default function Overview({
         {limitItems.length ? (
           <>
             <p className="-mt-3 mb-5 text-sm text-muted">{formatMonth(limitMonth)}</p>
-            <div className="space-y-6">
-              {limitItems.slice(0, 4).map((item) => (
-                <LimitLine
+            <div ref={limitList} className="space-y-6">
+              {limitItems.map((item) => (
+                <div
                   key={item.category}
-                  item={item}
-                  color={colorOf(item.category)}
-                />
+                  data-rank={item.category}
+                  className="relative bg-white"
+                >
+                  <LimitLine item={item} color={colorOf(item.category)} />
+                </div>
               ))}
             </div>
           </>

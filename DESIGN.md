@@ -136,7 +136,7 @@ Money moves along lines, and each line runs to a limit. The landing page draws t
 
 The app is a conventional finance app. It keeps the landing page's typeface, blue and category colours, but uses familiar panels, lists, forms and charts. The map appears there once, at working size, as the limit line. Persuasion belongs to the landing page; in the app, finding and changing numbers comes first.
 
-Motion is rare. On the landing page the route lines run in from the left once, over 1 second. Everything else is a short response to a change: 150ms for colours and 200ms for bar widths. When the visitor prefers reduced motion, the lines are simply there and transitions are effectively off.
+Motion follows the money. On the landing page the four route lines run in once, the shortest first (640 to 910ms), and each limit station fills as its line arrives. Pointing at a line or its label, or tapping it, follows that line: the others drop to 20% opacity and its three stations unroll, 60ms apart, into small outlined pills with one demo purchase each (partner and amount, 260ms). In the app, bars travel from their old value to the new one and category rows slide to their new rank (400ms). Answers, confirmations and messages appear with a 200ms fade and a 4px drop; colour changes take 120 to 200ms. The curve is `cubic-bezier(0.16, 1, 0.3, 1)`, or `cubic-bezier(0.22, 1, 0.36, 1)` for the run-in. Focusing a label with the keyboard follows its line too. Nothing loops. With reduced motion nothing moves, but changes of colour and opacity still show.
 
 **Key Characteristics:**
 - One typeface, Encode Sans, served from the site itself
@@ -242,7 +242,7 @@ Plain and compact in the app, larger on the landing page.
 - **Demo strip:** Route Yellow with ink text and an ink upload button. It says that the numbers are made up, and stays above every app view except Adatok while demo data is open.
 
 ### Inputs / Fields
-- **Style:** white, 1px Strong Line border, 8px corners, at least 40px high, 14px text. The label sits above in semibold.
+- **Style:** white, 1px Strong Line border, 8px corners, at least 40px high, 14px text (16px below 640px, because iOS zooms in on smaller fields). The label sits above in semibold.
 - **Focus:** the border and ring turn Action Blue.
 - **Error:** a sentence in Over Red below the form says what to enter.
 - **Category select in a row:** the border appears only on hover or focus, and a 10px dot shows the category colour.
@@ -287,5 +287,5 @@ The map at working size, used in the app and in the landing demo. An 8px line in
 - **Don't** rank category colours by the current month or filter.
 - **Don't** use the bright route colours for text. Use the darker status colours or ink.
 - **Don't** bring the large route map into the app; the limit line is its working form.
-- **Don't** add entrance animations beyond the landing page's single line run-in.
+- **Don't** add entrance animations beyond the landing page's run-in. Other motion must explain a change the user made.
 - **Don't** add shadows to panels or buttons.

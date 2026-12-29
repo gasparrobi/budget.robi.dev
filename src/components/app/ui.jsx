@@ -23,16 +23,22 @@ export const Button = ({ variant = 'outline', className, ...props }) => (
 // Asks once more before something is lost.
 export const ConfirmButton = ({ question, onConfirm, children, ...props }) => {
   const [asking, setAsking] = useState(false);
+  const [cancelled, setCancelled] = useState(false);
   if (!asking) {
     return (
-      <Button variant="quiet" {...props} onClick={() => setAsking(true)}>
+      <Button
+        variant="quiet"
+        autoFocus={cancelled}
+        {...props}
+        onClick={() => setAsking(true)}
+      >
         {children}
       </Button>
     );
   }
   return (
     <span
-      className="flex flex-wrap items-center gap-2"
+      className="flex animate-reveal flex-wrap items-center gap-2"
       role="group"
       aria-label={question}
     >
@@ -46,7 +52,13 @@ export const ConfirmButton = ({ question, onConfirm, children, ...props }) => {
       >
         Igen
       </Button>
-      <Button autoFocus onClick={() => setAsking(false)}>
+      <Button
+        autoFocus
+        onClick={() => {
+          setAsking(false);
+          setCancelled(true);
+        }}
+      >
         Mégse
       </Button>
     </span>
@@ -60,7 +72,7 @@ export const Panel = ({ title, action, children, className }) => (
     {title && (
       <div className="mb-5 flex min-h-[32px] flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">{title}</h2>
-        {action}
+        {action && <div className="-my-1">{action}</div>}
       </div>
     )}
     {children}
@@ -74,8 +86,9 @@ export const Field = ({ label, children }) => (
   </label>
 );
 
+// 16px on phones, because iOS zooms in on smaller fields.
 export const inputClass =
-  'min-h-[40px] w-full rounded-lg border-line-strong bg-white text-sm font-normal text-ink placeholder:text-muted focus:border-action focus:ring-action';
+  'min-h-[40px] w-full rounded-lg border-line-strong py-1.5 bg-white text-base font-normal text-ink placeholder:text-muted focus:border-action focus:ring-action sm:text-sm';
 
 // Accepts "60 000", "60000" or "60 000 Ft"; returns null when it is not a positive amount.
 export const parseAmount = (text) => {

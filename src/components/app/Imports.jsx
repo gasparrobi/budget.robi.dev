@@ -105,7 +105,9 @@ export default function Imports({ imports, isDemo, onFile, busy, onDrop, onDelet
                   >
                     Mindent törlök
                   </Button>
-                  <Button onClick={() => setConfirming(false)}>Mégse</Button>
+                  <Button autoFocus onClick={() => setConfirming(false)}>
+                    Mégse
+                  </Button>
                 </div>
               </>
             ) : (

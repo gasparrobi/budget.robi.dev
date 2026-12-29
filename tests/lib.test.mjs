@@ -1,8 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ImportError, mergeImport, removeImport, rowsToTransactions } from '../src/lib/importing.js';
+import {
+  ImportError,
+  mergeImport,
+  removeImport,
+  rowsToTransactions,
+} from '../src/lib/importing.js';
 import * as stats from '../src/lib/stats.js';
-import { demoState } from '../src/lib/demo.js';
+import { DEMO_EXAMPLES, DEMO_LIMITS, demoState } from '../src/lib/demo.js';
 import { clear, emptyState, load, save } from '../src/lib/storage.js';
 
 const row = (date, amount, category = 'Bevásárlás', partner = 'Bolt') => ({
@@ -23,7 +28,12 @@ test('parses OTP rows, including missing fields and Excel dates', () => {
   const { transactions } = rowsToTransactions([
     row('2026-01-05 10:22:01', -1500),
     row(46027, -200, undefined, undefined),
-    { ...row('2026.01.07.', -1), Összeg: '-1 234,50', 'Költési kategória': '', 'Partner neve': null },
+    {
+      ...row('2026.01.07.', -1),
+      Összeg: '-1 234,50',
+      'Költési kategória': '',
+      'Partner neve': null,
+    },
     row('nem dátum', -5),
   ]);
   assert.deepEqual(
@@ -59,7 +69,10 @@ test('overlapping imports merge, identical purchases in one file both count', ()
 });
 
 test('edits recategorise and exclude without touching the bank data', () => {
-  const { transactions } = rowsToTransactions([row('2026-01-05', -500), row('2026-01-06', -100)]);
+  const { transactions } = rowsToTransactions([
+    row('2026-01-05', -500),
+    row('2026-01-06', -100),
+  ]);
   const [a, b] = transactions;
   const edited = stats.applyEdits(transactions, {
     [a.id]: { category: 'Kocsi' },
@@ -73,14 +86,18 @@ test('edits recategorise and exclude without touching the bank data', () => {
 
 test('months fill gaps across a year boundary', () => {
   assert.deepEqual(stats.listMonths([{ date: '2025-11-02' }, { date: '2026-02-01' }]), [
-    '2025-11', '2025-12', '2026-01', '2026-02',
+    '2025-11',
+    '2025-12',
+    '2026-01',
+    '2026-02',
   ]);
 });
 
 test('limit statuses at the boundaries', () => {
-  assert.deepEqual([89, 90, 100, 101].map((s) => stats.limitStatus(s, 100)), [
-    'ok', 'near', 'near', 'over',
-  ]);
+  assert.deepEqual(
+    [89, 90, 100, 101].map((s) => stats.limitStatus(s, 100)),
+    ['ok', 'near', 'near', 'over']
+  );
 });
 
 test('goal plan handles deadline, overdue and finished goals', () => {
@@ -92,7 +109,10 @@ test('goal plan handles deadline, overdue and finished goals', () => {
 });
 
 test('storage converts legacy data, round-trips, and clears everything', () => {
-  const store = fakeStore({ otp: JSON.stringify([row('2026-01-05', -500)]), otpFileName: 'r.xlsx' });
+  const store = fakeStore({
+    otp: JSON.stringify([row('2026-01-05', -500)]),
+    otpFileName: 'r.xlsx',
+  });
   const state = load(store);
   assert.equal(state.imports[0].name, 'r.xlsx');
   assert.equal(save(state, store), true);
@@ -100,7 +120,14 @@ test('storage converts legacy data, round-trips, and clears everything', () => {
   clear(store);
   assert.deepEqual(store.data, {});
   assert.equal(load(fakeStore({ 'budget.v1': '{broken' })), null);
-  assert.equal(save(state, { setItem: () => { throw new Error('full'); } }), false);
+  assert.equal(
+    save(state, {
+      setItem: () => {
+        throw new Error('full');
+      },
+    }),
+    false
+  );
 });
 
 test('demo data covers twelve complete months and matches the landing page', () => {
@@ -109,8 +136,30 @@ test('demo data covers twelve complete months and matches the landing page', () 
   assert.deepEqual([months.length, months[0], months[11]], [12, '2025-12', '2026-11']);
   assert.equal(stats.totals(state.transactions).income, 6523000);
   assert.deepEqual(
-    stats.groupExpenses(state.transactions, 'category').slice(0, 4).map((g) => g.name),
+    stats
+      .groupExpenses(state.transactions, 'category')
+      .slice(0, 4)
+      .map((g) => g.name),
     ['Lakás', 'Vendéglátás', 'Bevásárlás', 'Kocsi']
   );
   assert.deepEqual(demoState(new Date(2026, 11, 29)), state);
+});
+
+test('the purchases on the landing page map are in the latest demo month', () => {
+  const { transactions } = demoState(new Date(2026, 11, 29));
+  assert.deepEqual(Object.keys(DEMO_EXAMPLES), Object.keys(DEMO_LIMITS));
+  Object.entries(DEMO_EXAMPLES).forEach(([category, purchases]) =>
+    purchases.forEach(([partner, amount]) =>
+      assert.ok(
+        transactions.some(
+          (tx) =>
+            tx.date.startsWith('2026-11') &&
+            tx.category === category &&
+            tx.partner === partner &&
+            tx.amount === amount
+        ),
+        `${partner} ${amount}`
+      )
+    )
+  );
 });

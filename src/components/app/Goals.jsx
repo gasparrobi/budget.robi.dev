@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { formatMonth, formatPercent } from '../../lib/format';
 import { goalPlan } from '../../lib/stats';
 import Amount from './Amount';
+import Bar from './Bar';
 import {
   Button,
   ConfirmButton,
@@ -44,17 +45,14 @@ function Goal({ goal, onSave, onRemove }) {
           </span>
         </p>
       </div>
-      <div className="my-3 h-2 overflow-hidden rounded-full bg-track" aria-hidden="true">
-        <span
-          className="block h-full rounded-full bg-route-blue transition-[width] duration-200"
-          style={{ width: `${ratio * 100}%` }}
-        />
+      <div className="my-3 rounded-full bg-track" aria-hidden="true">
+        <Bar value={ratio} color="#0067c8" className="h-2" />
       </div>
       <p className="text-sm text-muted">{planText(goal, plan)}</p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <form
           noValidate
-          className="flex flex-wrap items-center gap-2"
+          className="flex w-full items-end gap-2 sm:w-auto sm:items-center"
           onSubmit={(event) => {
             event.preventDefault();
             const amount = parseAmount(new FormData(event.currentTarget).get('amount'));
@@ -67,13 +65,13 @@ function Goal({ goal, onSave, onRemove }) {
             event.currentTarget.reset();
           }}
         >
-          <label className="flex items-center gap-3 text-sm font-semibold">
+          <label className="flex flex-1 flex-col gap-1.5 text-sm font-semibold sm:flex-row sm:items-center sm:gap-3">
             Most félreteszek (Ft)
             <input
               name="amount"
               inputMode="numeric"
               placeholder="20 000"
-              className={`${inputClass} !w-28`}
+              className={`${inputClass} sm:!w-28`}
             />
           </label>
           <Button type="submit">Hozzáadás</Button>
@@ -113,8 +111,14 @@ export default function Goals({ goals, onSave, onRemove }) {
     const data = new FormData(form);
     const name = data.get('name').trim();
     const target = parseAmount(data.get('target'));
+    // Browsers without a month picker show a plain text field.
+    const deadline = data.get('deadline').trim();
     if (!name || !target) {
       setError('Adj nevet a célnak, és írj be egy nullánál nagyobb célösszeget.');
+      return;
+    }
+    if (deadline && !/^\d{4}-(0[1-9]|1[0-2])$/.test(deadline)) {
+      setError('A határidőt így írd be: 2027-06.');
       return;
     }
     setError('');
@@ -123,7 +127,7 @@ export default function Goals({ goals, onSave, onRemove }) {
       name,
       target,
       saved: 0,
-      deadline: /^\d{4}-\d{2}$/.test(data.get('deadline')) ? data.get('deadline') : null,
+      deadline: deadline || null,
     });
     form.reset();
   };

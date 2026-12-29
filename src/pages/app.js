@@ -163,7 +163,7 @@ export default function App() {
                 checked={hidden}
                 onChange={toggleHidden}
                 className={clsx(
-                  'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors',
+                  'relative inline-flex h-6 w-11 before:absolute before:-inset-2.5 before:content-[""] shrink-0 items-center rounded-full transition-colors',
                   hidden ? 'bg-action' : 'bg-[#7b8594]'
                 )}
               >
@@ -225,7 +225,7 @@ export default function App() {
             <div
               role={message?.error || store.saveFailed ? 'alert' : 'status'}
               className={clsx(
-                'mb-5 flex items-start justify-between gap-4 rounded-xl border bg-white px-5 py-3 text-sm font-semibold',
+                'mb-5 flex animate-reveal items-start justify-between gap-4 rounded-xl border bg-white px-5 py-3 text-sm font-semibold',
                 message?.error || store.saveFailed
                   ? 'border-danger text-danger'
                   : 'border-ok text-ok'
@@ -239,7 +239,7 @@ export default function App() {
               {message && !store.saveFailed && (
                 <button
                   type="button"
-                  className="underline"
+                  className="-my-2 py-2 underline"
                   onClick={() => setMessage(null)}
                 >
                   Bezárás

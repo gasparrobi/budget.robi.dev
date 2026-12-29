@@ -77,7 +77,7 @@ export default function Transactions({
       {offer && (
         <div
           role="status"
-          className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-action/10 px-4 py-3 text-sm"
+          className="mb-5 flex animate-reveal flex-wrap items-center justify-between gap-3 rounded-lg bg-action/10 px-4 py-3 text-sm"
         >
           <p>
             <strong>{offer.partner}</strong> még {offer.ids.length} tranzakcióban
@@ -118,7 +118,7 @@ export default function Transactions({
                 </span>
               </span>
 
-              <span className="order-3 md:order-none">
+              <span className="order-3 -ml-3 md:order-none md:ml-0">
                 {naming === tx.id ? (
                   <form
                     onSubmit={(event) => {
@@ -143,7 +143,7 @@ export default function Transactions({
                   <span className="relative block">
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full"
+                      className="pointer-events-none absolute left-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full transition-colors duration-200"
                       style={{ background: colorOf(tx.category) }}
                     />
                     <select
@@ -179,7 +179,7 @@ export default function Transactions({
               <span className="order-4 text-right md:order-none">
                 <Button
                   variant="quiet"
-                  className="!px-3 !font-medium !text-muted hover:!text-ink"
+                  className="-mr-3 !px-3 !font-medium !text-muted hover:!text-ink"
                   aria-label={`${tx.excluded ? 'Visszavétel' : 'Kihagyás'}: ${
                     tx.partner
                   }, ${formatDate(tx.date)}`}

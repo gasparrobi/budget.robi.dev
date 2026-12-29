@@ -316,8 +316,8 @@
     "motion": [
       {
         "name": "line-run-in",
-        "value": "1s cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Landing route lines run in from the left once; absent with reduced motion."
+        "value": "640ms to 910ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Landing route lines run in once, shortest first; each limit station fills as its line arrives. Absent with reduced motion."
       },
       {
         "name": "state-color",
@@ -325,9 +325,19 @@
         "purpose": "Hover and state colour changes in the app and lower landing sections; the first landing screen uses 150ms ease."
       },
       {
-        "name": "bar-width",
-        "value": "200ms cubic-bezier(0.4, 0, 0.2, 1)",
-        "purpose": "Limit and goal bars after a value changes."
+        "name": "follow-line",
+        "value": "200ms",
+        "purpose": "Other lines drop to 20% opacity and the followed line's stations unroll into example purchases (260ms each, 60ms apart)."
+      },
+      {
+        "name": "value-travel",
+        "value": "400ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "App bars travel from old value to new, and category rows slide to their new rank."
+      },
+      {
+        "name": "reveal",
+        "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Answers, confirmations and messages fade in with a 4px drop."
       }
     ],
     "breakpoints": [
@@ -496,7 +506,7 @@
       "Don't rank category colours by the current month or filter.",
       "Don't use the bright route colours for text. Use the darker status colours or ink.",
       "Don't bring the large route map into the app; the limit line is its working form.",
-      "Don't add entrance animations beyond the landing page's single line run-in.",
+      "Don't add entrance animations beyond the landing page's run-in. Other motion must explain a change the user made.",
       "Don't add shadows to panels or buttons."
     ]
   }

@@ -73,10 +73,110 @@
   font-weight: 750;
 }
 
-// The lines run in from the left once. Without motion they are simply there.
-.line {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: run 1s cubic-bezier(0.16, 1, 0.3, 1);
+// The lines run in from the left once, the shortest route first, and each limit
+// station fills as its line arrives. Without motion everything is simply there.
+.route {
+  --run: calc(640ms + var(--order) * 90ms);
+  transition: opacity 200ms;
+}
+
+.receded {
+  opacity: 0.2;
+}
+
+// A followed line fills its stations one after the other, in the direction of travel.
+.station {
+  transition: fill 120ms;
+}
+
+.followed .station {
+  fill: var(--route);
+  transition: fill 160ms calc(var(--station) * 60ms);
+}
+
+// Each station opens into an example purchase: the pill unrolls from the station's own dot.
+// The outline is a dark pill behind a white one, so the moving end keeps its outline too.
+.purchase {
+  --closed: inset(0 calc(100% - var(--h)) 0 0 round 999px);
+  position: absolute;
+  top: calc(var(--y) - var(--h) / 2);
+  left: calc(var(--x) - var(--h) / 2);
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  height: var(--h);
+  padding-right: 0.95em;
+  background: #0a0b0f;
+  isolation: isolate;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: var(--closed);
+  transition: opacity 100ms, clip-path 120ms;
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: var(--line);
+    background: #fff;
+    clip-path: var(--closed);
+    transition: clip-path 120ms;
+    content: '';
+  }
+
+  span {
+    width: var(--dot);
+    height: var(--dot);
+    margin-left: calc((var(--h) - var(--dot)) / 2);
+    border-radius: 50%;
+    background: var(--route);
+  }
+
+  b {
+    font-weight: 700;
+  }
+}
+
+.leftward {
+  --closed: inset(0 0 0 calc(100% - var(--h)) round 999px);
+  right: calc(100% - var(--x) - var(--h) / 2);
+  left: auto;
+  padding: 0 0 0 0.95em;
+
+  span {
+    order: 1;
+    margin: 0 calc((var(--h) - var(--dot)) / 2) 0 0;
+  }
+}
+
+.opened {
+  --wait: calc(var(--station) * 60ms);
+  opacity: 1;
+  clip-path: inset(0 round 999px);
+  transition: opacity 80ms var(--wait),
+    clip-path 260ms var(--wait) cubic-bezier(0.16, 1, 0.3, 1);
+
+  &::before {
+    clip-path: inset(0 round 999px);
+    transition: clip-path 260ms var(--wait) cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.arrival {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .line {
+    animation: run var(--run) cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .arrival {
+    animation: arrive 260ms calc(var(--run) * 0.6) cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
 }
 
@@ -89,10 +189,22 @@
   }
 }
 
+@keyframes arrive {
+  from {
+    transform: scale(0);
+  }
+}
+
 .limits li {
+  display: flex;
+  justify-content: center;
+}
+
+.limits button {
   display: flex;
   flex-direction: column;
   align-items: center;
+  border-radius: 8px;
   font-weight: 700;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -207,6 +319,14 @@
     height: calc(1024 * var(--u));
   }
 
+  .purchase {
+    --h: calc(50 * var(--u));
+    --dot: calc(24 * var(--u));
+    --line: calc(4 * var(--u));
+    font-size: max(14px, calc(22 * var(--u)));
+  }
+
+  .middle,
   .tall {
     display: none;
   }
@@ -320,7 +440,6 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    max-width: 560px;
     margin-top: 20px;
     padding-bottom: 24px;
   }
@@ -329,9 +448,18 @@
     display: none;
   }
 
+  .middle,
   .tall {
-    display: block;
+    position: relative;
     width: 100%;
+  }
+
+  .purchase {
+    --h: 32px;
+    --dot: 14px;
+    --line: 3px;
+    font-size: 14px;
+    font-stretch: 85%;
   }
 
   .income {
@@ -372,6 +500,22 @@
     font-size: clamp(13px, 3.7vw, 17px);
     font-stretch: 85%;
     line-height: 1.4;
+
+    button {
+      padding-block: 4px;
+    }
+  }
+}
+
+@media (max-width: 639px) {
+  .middle {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .tall {
+    display: none;
   }
 }
 

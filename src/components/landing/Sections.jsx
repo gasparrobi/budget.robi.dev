@@ -133,12 +133,16 @@ export const Questions = () => (
     <h2 className={styles.title}>Gyakori kérdések</h2>
     <div className="divide-y-2 divide-ink border-y-2 border-ink">
       {QUESTIONS.map(([question, answer]) => (
-        <details key={question} className="group">
+        // The browser's own answer box is animated: it restarts on every opening.
+        <details
+          key={question}
+          className="group motion-safe:[&[open]::details-content]:animate-reveal"
+        >
           <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-bold [&::-webkit-details-marker]:hidden">
             {question}
             <span
               aria-hidden="true"
-              className="relative h-8 w-8 shrink-0 rounded-full border-[3px] border-ink bg-white before:absolute before:inset-x-[6px] before:top-1/2 before:h-[3px] before:-translate-y-1/2 before:bg-ink after:absolute after:inset-y-[6px] after:left-1/2 after:w-[3px] after:-translate-x-1/2 after:bg-ink group-open:after:hidden"
+              className="relative h-8 w-8 shrink-0 rounded-full border-[3px] border-ink bg-white before:absolute before:inset-x-[6px] before:top-1/2 before:h-[3px] before:-translate-y-1/2 before:bg-ink after:absolute after:inset-y-[6px] after:left-1/2 after:w-[3px] after:-translate-x-1/2 after:bg-ink after:transition-transform after:duration-200 group-open:after:scale-y-0"
             />
           </summary>
           <div className="max-w-[65ch] pb-6 leading-relaxed">{answer}</div>

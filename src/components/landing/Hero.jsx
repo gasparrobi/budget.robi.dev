@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { DEMO_INCOME, DEMO_LIMITS } from '../../lib/demo';
+import { DEMO_EXAMPLES, DEMO_INCOME, DEMO_LIMITS } from '../../lib/demo';
 import { formatFt } from '../../lib/format';
 import { load } from '../../lib/storage';
-import Routes from './Routes';
+import Routes, { followProps } from './Routes';
 import styles from './landing.module.scss';
 
 export default function Hero() {
   const [hasData, setHasData] = useState(false);
+  const [followed, setFollowed] = useState(null);
   useEffect(() => setHasData(Boolean(load())), []);
 
   return (
@@ -42,17 +43,33 @@ export default function Hero() {
 
       <section className={styles.map} aria-labelledby="keretek-cim">
         <p className={styles.demoLabel}>Demó adatok</p>
-        <Routes className={styles.wide} />
-        <Routes tall className={styles.tall} />
+        {['wide', 'middle', 'tall'].map((size) => (
+          <Routes key={size} size={size} followed={followed} onFollow={setFollowed} />
+        ))}
         <p className={styles.income}>
           <span aria-hidden="true" />
           Bevétel {formatFt(DEMO_INCOME)}
         </p>
         <h2 id="keretek-cim">Havi keretek</h2>
         <ul className={styles.limits}>
-          {Object.entries(DEMO_LIMITS).map(([name, amount]) => (
-            <li key={name}>
-              <span>{name}</span> <span>{formatFt(amount)}</span>
+          {Object.entries(DEMO_LIMITS).map(([name, amount], index) => (
+            <li key={name} {...followProps(index, followed, setFollowed)}>
+              <button
+                type="button"
+                aria-pressed={followed === index}
+                onFocus={(event) =>
+                  event.currentTarget.matches(':focus-visible') && setFollowed(index)
+                }
+                onBlur={() => setFollowed(null)}
+              >
+                <span>{name}</span> <span>{formatFt(amount)}</span>
+              </button>
+              <span className="sr-only">
+                Például:{' '}
+                {DEMO_EXAMPLES[name]
+                  .map(([partner, cost]) => `${partner} ${formatFt(cost)}`)
+                  .join(', ')}
+              </span>
             </li>
           ))}
         </ul>
