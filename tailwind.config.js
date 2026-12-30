@@ -4,8 +4,9 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Encode Sans"', 'system-ui', 'sans-serif'],
+        sans: ['Outfit', 'system-ui', 'sans-serif'],
       },
+      borderRadius: { panel: '28px', screen: '44px' },
       transitionTimingFunction: {
         out: 'cubic-bezier(0.16, 1, 0.3, 1)',
       },
@@ -16,16 +17,16 @@ module.exports = {
         reveal: 'reveal 200ms cubic-bezier(0.16, 1, 0.3, 1)',
       },
       colors: {
-        ink: '#0a0b0f',
-        muted: '#5b6573',
-        line: { DEFAULT: '#e4e8ee', strong: '#848e9c' },
-        track: '#e4e8ee',
-        ground: '#f5f7fa',
-        action: { DEFAULT: '#0857b7', dark: '#06458f' },
-        route: { green: '#08984a', blue: '#0067c8', red: '#e8262c', yellow: '#f8c808' },
-        ok: '#0b7038',
-        warn: '#8f5200',
-        danger: { DEFAULT: '#b3161b', dark: '#8c0f13' },
+        ink: '#08080c',
+        muted: '#4f545d',
+        // For large text and the "Ft" after a large amount only.
+        soft: '#747982',
+        line: { DEFAULT: 'rgb(8 8 12 / 0.1)', strong: 'rgb(8 8 12 / 0.3)' },
+        track: 'rgb(8 8 12 / 0.09)',
+        indigo: '#635bdd',
+        ok: '#0b5f3c',
+        warn: '#704a00',
+        danger: { DEFAULT: '#a3224a', dark: '#7d1636' },
       },
     },
   },

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DATA } from '../../lib/colors';
 import { formatMonth, formatPercent } from '../../lib/format';
 import { goalPlan } from '../../lib/stats';
 import Amount from './Amount';
@@ -36,9 +37,9 @@ function Goal({ goal, onSave, onRemove }) {
   return (
     <li className="py-6 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h3 className="text-lg font-bold">{goal.name}</h3>
+        <h3 className="text-xl font-light">{goal.name}</h3>
         <p className="tabular-nums">
-          <Amount value={goal.saved} className="font-semibold" />
+          <Amount value={goal.saved} />
           <span className="text-muted">
             {' / '}
             <Amount value={goal.target} /> ({formatPercent(goal.saved / goal.target)})
@@ -46,7 +47,7 @@ function Goal({ goal, onSave, onRemove }) {
         </p>
       </div>
       <div className="my-3 rounded-full bg-track" aria-hidden="true">
-        <Bar value={ratio} color="#0067c8" className="h-2" />
+        <Bar value={ratio} color={DATA} className="h-2.5" />
       </div>
       <p className="text-sm text-muted">{planText(goal, plan)}</p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -65,7 +66,7 @@ function Goal({ goal, onSave, onRemove }) {
             event.currentTarget.reset();
           }}
         >
-          <label className="flex flex-1 flex-col gap-1.5 text-sm font-semibold sm:flex-row sm:items-center sm:gap-3">
+          <label className="flex flex-1 flex-col gap-1.5 text-sm sm:flex-row sm:items-center sm:gap-3">
             Most félreteszek (Ft)
             <input
               name="amount"
@@ -94,7 +95,7 @@ function Goal({ goal, onSave, onRemove }) {
         </div>
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-sm font-semibold text-danger">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {error}
         </p>
       )}
@@ -133,7 +134,7 @@ export default function Goals({ goals, onSave, onRemove }) {
   };
 
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-3">
+    <div className="grid items-start gap-4 xl:grid-cols-3">
       <Panel title="Megtakarítási célok" className="xl:col-span-2">
         {goals.length ? (
           <ul className="divide-y divide-line">
@@ -178,7 +179,7 @@ export default function Goals({ goals, onSave, onRemove }) {
             Cél hozzáadása
           </Button>
           {error && (
-            <p role="alert" className="text-sm font-semibold text-danger">
+            <p role="alert" className="text-sm text-danger">
               {error}
             </p>
           )}

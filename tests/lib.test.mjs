@@ -7,7 +7,7 @@ import {
   rowsToTransactions,
 } from '../src/lib/importing.js';
 import * as stats from '../src/lib/stats.js';
-import { DEMO_EXAMPLES, DEMO_LIMITS, demoState } from '../src/lib/demo.js';
+import { demoState } from '../src/lib/demo.js';
 import { clear, emptyState, load, save } from '../src/lib/storage.js';
 
 const row = (date, amount, category = 'Bevásárlás', partner = 'Bolt') => ({
@@ -130,7 +130,7 @@ test('storage converts legacy data, round-trips, and clears everything', () => {
   );
 });
 
-test('demo data covers twelve complete months and matches the landing page', () => {
+test('demo data covers twelve complete months', () => {
   const state = demoState(new Date(2026, 11, 29));
   const months = stats.listMonths(state.transactions);
   assert.deepEqual([months.length, months[0], months[11]], [12, '2025-12', '2026-11']);
@@ -143,23 +143,4 @@ test('demo data covers twelve complete months and matches the landing page', () 
     ['Lakás', 'Vendéglátás', 'Bevásárlás', 'Kocsi']
   );
   assert.deepEqual(demoState(new Date(2026, 11, 29)), state);
-});
-
-test('the purchases on the landing page map are in the latest demo month', () => {
-  const { transactions } = demoState(new Date(2026, 11, 29));
-  assert.deepEqual(Object.keys(DEMO_EXAMPLES), Object.keys(DEMO_LIMITS));
-  Object.entries(DEMO_EXAMPLES).forEach(([category, purchases]) =>
-    purchases.forEach(([partner, amount]) =>
-      assert.ok(
-        transactions.some(
-          (tx) =>
-            tx.date.startsWith('2026-11') &&
-            tx.category === category &&
-            tx.partner === partner &&
-            tx.amount === amount
-        ),
-        `${partner} ${amount}`
-      )
-    )
-  );
 });

@@ -13,3 +13,15 @@ export default function Amount({ value, className }) {
   const format = useAmount();
   return <span className={className}>{format(value)}</span>;
 }
+
+// For large amounts: the number stands out and "Ft" steps back.
+export function BigAmount({ value, className }) {
+  const format = useAmount();
+  const [, number, unit] = format(value).match(/^(.*)(\s\S+)$/);
+  return (
+    <span className={className}>
+      {number}
+      <span className="text-soft">{unit}</span>
+    </span>
+  );
+}

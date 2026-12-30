@@ -2,9 +2,9 @@ import clsx from 'clsx';
 import { useState } from 'react';
 
 const styles = {
-  primary: 'bg-action text-white hover:bg-action-dark',
-  outline: 'border border-line-strong bg-white text-ink hover:border-ink',
-  quiet: 'text-action hover:bg-action/10',
+  primary: 'bg-black text-white hover:bg-ink/80',
+  outline: 'bg-white/70 text-ink hover:bg-white',
+  quiet: 'text-muted hover:bg-white/50 hover:text-ink',
   danger: 'bg-danger text-white hover:bg-danger-dark',
 };
 
@@ -12,7 +12,7 @@ export const Button = ({ variant = 'outline', className, ...props }) => (
   <button
     type="button"
     className={clsx(
-      'inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+      'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 text-[15px] font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-50',
       styles[variant],
       className
     )}
@@ -42,7 +42,7 @@ export const ConfirmButton = ({ question, onConfirm, children, ...props }) => {
       role="group"
       aria-label={question}
     >
-      <span className="text-sm font-semibold">{question}</span>
+      <span className="text-sm">{question}</span>
       <Button
         variant="danger"
         onClick={() => {
@@ -66,12 +66,10 @@ export const ConfirmButton = ({ question, onConfirm, children, ...props }) => {
 };
 
 export const Panel = ({ title, action, children, className }) => (
-  <section
-    className={clsx('rounded-xl border border-line bg-white p-5 sm:p-6', className)}
-  >
+  <section className={clsx('glass rounded-panel p-5 sm:p-6', className)}>
     {title && (
       <div className="mb-5 flex min-h-[32px] flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">{title}</h2>
+        <h2 className="text-lg font-light text-muted">{title}</h2>
         {action && <div className="-my-1">{action}</div>}
       </div>
     )}
@@ -80,7 +78,7 @@ export const Panel = ({ title, action, children, className }) => (
 );
 
 export const Field = ({ label, children }) => (
-  <label className="flex flex-col gap-1.5 text-sm font-semibold">
+  <label className="flex flex-col gap-1.5 text-sm text-muted">
     {label}
     {children}
   </label>
@@ -88,7 +86,7 @@ export const Field = ({ label, children }) => (
 
 // 16px on phones, because iOS zooms in on smaller fields.
 export const inputClass =
-  'min-h-[40px] w-full rounded-lg border-line-strong py-1.5 bg-white text-base font-normal text-ink placeholder:text-muted focus:border-action focus:ring-action sm:text-sm';
+  'min-h-[44px] w-full rounded-full border-transparent pl-5 py-1.5 bg-white/60 text-base font-normal text-ink placeholder:text-muted hover:bg-white/80 focus:border-indigo focus:bg-white focus:ring-indigo sm:text-[15px]';
 
 // Accepts "60 000", "60000" or "60 000 Ft"; returns null when it is not a positive amount.
 export const parseAmount = (text) => {

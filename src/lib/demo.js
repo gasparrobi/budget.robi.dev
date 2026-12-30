@@ -18,37 +18,18 @@ const HABITS = [
   ['Utazás', ['MÁV', 'BKK'], 2, 1800, 9450],
 ];
 
-export const DEMO_INCOME = 6523000;
-export const DEMO_LIMITS = {
+const LIMITS = {
   Lakás: 125000,
   Vendéglátás: 60000,
   Bevásárlás: 55000,
   Kocsi: 45000,
 };
 
-// Three purchases from the latest demo month for each limit, for the landing page map.
-export const DEMO_EXAMPLES = {
-  Lakás: [
-    ['Albérlet', 98000],
-    ['Közös költség', 12500],
-    ['Biztosítás', 4500],
-  ],
-  Vendéglátás: [
-    ['Menza Bisztró', 4780],
-    ['Wolt', 5960],
-    ['Pékség', 5340],
-  ],
-  Bevásárlás: [
-    ['Lidl', 7410],
-    ['Piac', 4610],
-    ['Aldi', 3240],
-  ],
-  Kocsi: [
-    ['MOL', 7180],
-    ['Autópálya-matrica', 11130],
-    ['OMV', 18610],
-  ],
-};
+const HOUSING = [
+  ['Albérlet', 98000],
+  ['Közös költség', 12500],
+  ['Biztosítás', 4500],
+];
 
 const roundTo = (value, step) => Math.round(value / step) * step;
 
@@ -76,9 +57,7 @@ export const demoState = (today = new Date()) => {
 
     // 11 × 528 000 plus a bonus month comes to 6 523 000 Ft a year.
     add(5, 'in', offset === 1 ? 715000 : 528000, 'Munkabér', 'Minta Kft.');
-    DEMO_EXAMPLES.Lakás.forEach(([partner, amount]) =>
-      add(3, 'out', amount, 'Lakás', partner)
-    );
+    HOUSING.forEach(([partner, amount]) => add(3, 'out', amount, 'Lakás', partner));
     add(12, 'out', roundTo(between(21000, 34000), 10), 'Számlák, rezsi', 'MVM');
     add(15, 'out', 6990, 'Számlák, rezsi', 'Internet');
     HABITS.forEach(([category, partners, count, min, max]) => {
@@ -99,7 +78,7 @@ export const demoState = (today = new Date()) => {
   return {
     ...emptyState(),
     transactions: withIds(transactions).map((tx) => ({ ...tx, importIds: ['demo'] })),
-    limits: { ...DEMO_LIMITS },
+    limits: { ...LIMITS },
     goals: [
       {
         id: 'demo-goal',

@@ -2,14 +2,15 @@ import clsx from 'clsx';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Switch } from '@headlessui/react';
 import {
   ArrowsRightLeftIcon,
   ArrowUpTrayIcon,
   ChartBarIcon,
+  ChartPieIcon,
+  EyeIcon,
+  EyeSlashIcon,
   FlagIcon,
   FolderIcon,
-  MapPinIcon,
 } from '@heroicons/react/24/outline';
 import { HideContext } from '../components/app/Amount';
 import Goals from '../components/app/Goals';
@@ -27,9 +28,9 @@ import { applyEdits, counted, listMonths } from '../lib/stats';
 const VIEWS = [
   { id: 'attekintes', name: 'Áttekintés', icon: ChartBarIcon, period: true },
   { id: 'tranzakciok', name: 'Tranzakciók', icon: ArrowsRightLeftIcon, period: true },
-  { id: 'keretek', name: 'Keretek', icon: MapPinIcon, period: true },
-  { id: 'celok', name: 'Célok', icon: FlagIcon },
-  { id: 'adatok', name: 'Adatok', icon: FolderIcon },
+  { id: 'keretek', name: 'Keretek', icon: ChartPieIcon, period: true },
+  { id: 'celok', name: 'Célok', icon: FlagIcon, about: 'Megtakarítás' },
+  { id: 'adatok', name: 'Adatok', icon: FolderIcon, about: 'Kivonatok' },
 ];
 const HIDE_KEY = 'budget.hideAmounts';
 
@@ -75,7 +76,10 @@ export default function App() {
     [categories, active]
   );
   const view = VIEWS.find((item) => item.id === viewId);
-  const currentPeriod = months.includes(period) ? period : 'all';
+  // A limit belongs to one month, so that view has no "whole period".
+  const oneMonth = viewId === 'keretek';
+  const fallback = oneMonth && months.length ? months[months.length - 1] : 'all';
+  const currentPeriod = months.includes(period) ? period : fallback;
 
   const open = (id) => {
     window.location.hash = id;
@@ -112,24 +116,22 @@ export default function App() {
     }
   };
 
-  const nav = (className, itemClass) => (
+  const nav = (className, itemClass, currentClass) => (
     <nav aria-label="Nézetek" className={className}>
       {VIEWS.map(({ id, name, icon: Icon }) => (
         <a
           key={id}
           href={`#${id}`}
           aria-current={id === viewId ? 'page' : undefined}
-          className={clsx(
-            itemClass,
-            id === viewId ? 'bg-action/10 text-action' : 'text-ink hover:bg-ground'
-          )}
+          className={clsx(itemClass, id === viewId && currentClass)}
         >
-          <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <Icon className="h-5 w-5 shrink-0" strokeWidth={1.4} aria-hidden="true" />
           {name}
         </a>
       ))}
     </nav>
   );
+  const Eye = hidden ? EyeSlashIcon : EyeIcon;
 
   return (
     <HideContext.Provider value={hidden}>
@@ -138,53 +140,59 @@ export default function App() {
         <meta name="robots" content="noindex" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <div className="min-h-screen bg-ground pb-20 lg:pb-0 lg:pl-60">
-        <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-white p-4 lg:flex">
-          <Link href="/" className="mb-8 mt-1 w-max rounded px-3 text-2xl font-bold">
+      <div className="screen min-h-screen pb-28 lg:m-5 lg:min-h-[calc(100vh-40px)] lg:rounded-screen lg:border-2 lg:border-white/60 lg:pb-0 lg:pl-[236px]">
+        <aside className="fixed bottom-5 left-5 top-5 hidden w-[236px] flex-col p-6 lg:flex">
+          <Link
+            href="/"
+            className="mb-9 mt-1 w-max rounded px-4 text-[28px] leading-none"
+          >
             Budget
           </Link>
           {nav(
-            'flex flex-col gap-1',
-            'flex min-h-[40px] items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors'
+            'flex flex-col gap-1.5',
+            'flex min-h-[46px] items-center gap-3 rounded-full px-4 text-muted transition-colors hover:bg-white/50 hover:text-ink',
+            '!bg-black !text-white'
           )}
         </aside>
 
-        <header className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 pb-5 pt-5 sm:px-6 lg:px-8">
-          <Link href="/" className="text-xl font-bold lg:hidden">
+        <header className="flex flex-wrap items-center gap-3 px-4 pb-6 pt-5 sm:px-6 lg:px-6 lg:pt-7">
+          <Link href="/" className="mr-auto rounded py-2 text-2xl leading-none sm:hidden">
             Budget
           </Link>
-          <h1 className="order-3 w-full text-2xl font-bold sm:order-none sm:w-auto sm:flex-1">
+          <h1 className="order-3 w-full sm:order-none sm:w-auto sm:mr-auto text-[32px] font-normal leading-[1.12] tracking-[-0.02em] sm:text-[38px]">
             {view.name}
-          </h1>
-          <Switch.Group>
-            <span className="ml-auto flex items-center gap-2 text-sm">
-              <Switch.Label>Összegek elrejtése</Switch.Label>
-              <Switch
-                checked={hidden}
-                onChange={toggleHidden}
-                className={clsx(
-                  'relative inline-flex h-6 w-11 before:absolute before:-inset-2.5 before:content-[""] shrink-0 items-center rounded-full transition-colors',
-                  hidden ? 'bg-action' : 'bg-[#7b8594]'
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className={clsx(
-                    'h-5 w-5 rounded-full bg-white shadow transition-transform',
-                    hidden ? 'translate-x-[22px]' : 'translate-x-0.5'
-                  )}
-                />
-              </Switch>
+            <span
+              className={clsx(
+                'font-extralight text-soft',
+                view.period ? 'hidden sm:block' : 'block'
+              )}
+            >
+              {!view.period || !months.length
+                ? view.about
+                : currentPeriod === 'all'
+                ? 'Teljes időszak'
+                : formatMonth(currentPeriod)}
             </span>
-          </Switch.Group>
+          </h1>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={hidden}
+            aria-label="Összegek elrejtése"
+            title={hidden ? 'Összegek mutatása' : 'Összegek elrejtése'}
+            className="disc h-12 w-12 transition-colors hover:bg-white"
+            onClick={() => toggleHidden(!hidden)}
+          >
+            <Eye className="h-5 w-5" strokeWidth={1.4} aria-hidden="true" />
+          </button>
           {view.period && months.length > 0 && (
             <select
               aria-label="Időszak"
-              className={`${inputClass} order-4 sm:order-none sm:!w-auto`}
+              className={`${inputClass} order-4 !min-h-[48px] sm:order-none sm:!w-auto`}
               value={currentPeriod}
               onChange={(event) => setPeriod(event.target.value)}
             >
-              <option value="all">Teljes időszak</option>
+              {!oneMonth && <option value="all">Teljes időszak</option>}
               {[...months].reverse().map((month) => (
                 <option key={month} value={month}>
                   {formatMonth(month)}
@@ -194,17 +202,17 @@ export default function App() {
           )}
         </header>
 
-        <main className="px-4 pb-10 sm:px-6 lg:px-8">
+        <main className="px-4 pb-8 sm:px-6">
           {budget && isDemo && viewId !== 'adatok' && (
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-route-yellow px-5 py-3">
+            <div className="glass mb-4 flex flex-wrap items-center justify-between gap-3 rounded-panel py-3 pl-5 pr-3">
               <p className="text-sm">
-                <strong>Demó adatokat látsz.</strong> Kitalált számok, nyugodtan
-                kipróbálhatsz mindent.
+                <strong className="font-medium">Demó adatokat látsz.</strong> Kitalált
+                számok, nyugodtan kipróbálhatsz mindent.
               </p>
               {store.hasSaved ? (
                 <Button onClick={store.openSaved}>Vissza a saját adataimhoz</Button>
               ) : (
-                <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg bg-ink px-4 text-sm font-semibold text-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink hover:bg-ink/80">
+                <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-[15px] text-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-indigo hover:bg-ink/80">
                   <ArrowUpTrayIcon className="h-4 w-4" aria-hidden="true" />
                   {busy ? 'Feldolgozás…' : 'Kivonat feltöltése'}
                   <input
@@ -225,10 +233,8 @@ export default function App() {
             <div
               role={message?.error || store.saveFailed ? 'alert' : 'status'}
               className={clsx(
-                'mb-5 flex animate-reveal items-start justify-between gap-4 rounded-xl border bg-white px-5 py-3 text-sm font-semibold',
-                message?.error || store.saveFailed
-                  ? 'border-danger text-danger'
-                  : 'border-ok text-ok'
+                'mb-4 flex animate-reveal items-start justify-between gap-4 rounded-panel bg-white/80 px-5 py-3.5 text-[15px]',
+                message?.error || store.saveFailed ? 'text-danger' : 'text-ok'
               )}
             >
               <p>
@@ -249,9 +255,9 @@ export default function App() {
           )}
 
           {!budget && (
-            <div className="space-y-5" role="status" aria-label="Betöltés">
-              <div className="h-28 rounded-xl border border-line bg-white" />
-              <div className="h-96 rounded-xl border border-line bg-white" />
+            <div className="space-y-4" role="status" aria-label="Betöltés">
+              <div className="glass h-48 rounded-panel" />
+              <div className="glass h-96 rounded-panel" />
             </div>
           )}
           {budget && viewId === 'attekintes' && (
@@ -260,6 +266,7 @@ export default function App() {
               months={months}
               period={currentPeriod}
               limits={budget.limits}
+              goals={budget.goals}
               colorOf={colorOf}
               onOpen={open}
             />
@@ -305,8 +312,9 @@ export default function App() {
         </main>
 
         {nav(
-          'fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white px-1 pb-[env(safe-area-inset-bottom)] lg:hidden',
-          'flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold'
+          'fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md rounded-[30px] bg-black p-1.5 lg:hidden',
+          'flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[24px] text-[11px] text-white/75 focus-visible:outline-white',
+          'bg-white/[0.16] !text-white'
         )}
       </div>
     </HideContext.Provider>

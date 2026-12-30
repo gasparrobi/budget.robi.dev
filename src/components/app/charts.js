@@ -1,7 +1,8 @@
+import { DATA, INK } from '../../lib/colors';
 import { formatMonth, formatMonthShort } from '../../lib/format';
 
 export const monthlyChart = (rows) => ({
-  title: 'Bevétel és kiadás havonta',
+  title: 'Havi kiadás',
   points: rows.map((row) => ({
     id: row.month,
     label: formatMonthShort(row.month),
@@ -11,16 +12,21 @@ export const monthlyChart = (rows) => ({
     {
       id: 'out',
       name: 'Kiadás',
-      kind: 'column',
-      color: '#0067c8',
+      kind: 'area',
+      color: DATA,
       values: rows.map((row) => row.expense),
     },
     {
       id: 'in',
       name: 'Bevétel',
       kind: 'line',
-      color: '#0a0b0f',
+      color: INK,
       values: rows.map((row) => row.income),
     },
   ],
+  compare: (index) => ({
+    now: rows[index].expense,
+    before: rows[index - 1]?.expense,
+    text: 'az előző hónaphoz képest',
+  }),
 });

@@ -6,7 +6,7 @@ export default function Document() {
       <Head>
         <link
           rel="preload"
-          href="/fonts/encode-sans-latin.woff2"
+          href="/fonts/outfit-latin.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"

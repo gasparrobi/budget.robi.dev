@@ -1,6 +1,9 @@
 import Link from 'next/link';
-import { ROUTES } from '../../lib/colors';
-import styles from './landing.module.scss';
+import {
+  ArrowDownTrayIcon,
+  ArrowUpTrayIcon,
+  ChartPieIcon,
+} from '@heroicons/react/24/outline';
 
 const REPO = 'https://github.com/gasparrobi/budget.robi.dev';
 
@@ -9,54 +12,65 @@ const Out = ({ href, children }) => (
     href={href}
     target="_blank"
     rel="noreferrer noopener"
-    className="font-semibold text-action underline underline-offset-4 hover:text-action-dark"
+    className="underline underline-offset-4 hover:decoration-2"
   >
     {children}
   </a>
 );
 
-export const Steps = () => (
-  <section
-    id="hogyan-mukodik"
-    className="overflow-hidden scroll-mt-6 pb-4 pt-16 lg:pt-24"
+// The second line steps back, as on every heading of the site.
+const Title = ({ first, second, className }) => (
+  <h2
+    className={`text-[clamp(34px,4.6vw,64px)] leading-[1.06] tracking-[-0.025em] ${className}`}
   >
-    <div className={styles.section}>
-      <h2 className={styles.title}>A kivonattól a havi keretig</h2>
-      <ol className={`${styles.steps} mt-12`}>
-        <li>
-          <h3 className="text-xl font-bold">Letöltöd a tranzakcióidat</h3>
-          <p className="mt-2 max-w-[40ch]">
-            Az <Out href="https://internetbank.otpbank.hu/">OTP InternetBankban</Out> a
-            Számlatörténet menüben van a Tranzakciók letöltése gomb. Most csak az OTP
-            kimutatásait ismerjük fel.
-          </p>
+    {first} <span className="block font-extralight opacity-60">{second}</span>
+  </h2>
+);
+
+const STEPS = [
+  [
+    ArrowDownTrayIcon,
+    'Letöltöd a tranzakcióidat',
+    <>
+      Az <Out href="https://internetbank.otpbank.hu/">OTP InternetBankban</Out> a
+      Számlatörténet menüben van a Tranzakciók letöltése gomb. Most csak az OTP
+      kimutatásait ismerjük fel.
+    </>,
+  ],
+  [
+    ArrowUpTrayIcon,
+    'Feltöltöd az xlsx fájlt',
+    'Nem kell regisztrálnod. Később újabb kivonatokat is hozzáadhatsz, az átfedő tranzakciókat egyszer számoljuk.',
+  ],
+  [
+    ChartPieIcon,
+    'Beállítod a kereteidet',
+    'Kategóriánként megadod a havi határt. Látod, mennyi maradt még, és jelezzük, ha közel jársz hozzá.',
+  ],
+];
+
+export const Steps = () => (
+  <section id="hogyan-mukodik" className="wrap scroll-mt-6 pt-24 lg:pt-36">
+    <Title first="A kivonattól" second="a havi keretig" />
+    <ol className="mt-10 grid gap-4 lg:mt-14 lg:grid-cols-3">
+      {STEPS.map(([Icon, name, text]) => (
+        <li key={name} className="glass rounded-panel p-6 lg:p-7">
+          <span className="disc h-14 w-14" aria-hidden="true">
+            <Icon className="h-6 w-6 text-indigo" strokeWidth={1.4} />
+          </span>
+          <h3 className="mt-8 text-2xl font-light lg:mt-14">{name}</h3>
+          <p className="mt-2 leading-relaxed text-ink/80">{text}</p>
         </li>
-        <li>
-          <h3 className="text-xl font-bold">Feltöltöd az xlsx fájlt</h3>
-          <p className="mt-2 max-w-[40ch]">
-            Nem kell regisztrálnod. Később újabb kivonatokat is hozzáadhatsz, az átfedő
-            tranzakciókat egyszer számoljuk.
-          </p>
-        </li>
-        <li>
-          <h3 className="text-xl font-bold">Beállítod a kereteidet</h3>
-          <p className="mt-2 max-w-[40ch]">
-            Kategóriánként megadod a havi határt. A vonal mutatja, mennyi maradt még, és
-            jelzi, ha közel jársz hozzá.
-          </p>
-        </li>
-      </ol>
-    </div>
+      ))}
+    </ol>
   </section>
 );
 
 export const DataPromise = () => (
-  <section className="bg-route-yellow py-20 lg:py-28">
-    <div
-      className={`${styles.section} grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-end`}
-    >
-      <h2 className={styles.title}>A kivonatod a böngésződben marad.</h2>
-      <div className="max-w-[56ch] space-y-4 text-lg">
+  <section className="wrap pt-4">
+    <div className="grid gap-x-16 gap-y-8 rounded-[40px] bg-black px-6 py-14 text-white sm:px-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-end lg:p-16">
+      <Title first="A kivonatod" second="a böngésződben marad." />
+      <div className="max-w-[56ch] space-y-4 text-lg font-light leading-relaxed">
         <p>
           A fájlt a saját géped dolgozza fel, a tranzakcióid nem kerülnek szerverre. Az
           adatokat bármikor törölheted az Adatok oldalon.
@@ -67,7 +81,7 @@ export const DataPromise = () => (
             href={REPO}
             target="_blank"
             rel="noreferrer noopener"
-            className="font-semibold underline underline-offset-4 hover:decoration-2"
+            className="underline underline-offset-4 hover:decoration-2 focus-visible:outline-white"
           >
             forráskód nyilvános a GitHubon
           </a>
@@ -128,24 +142,25 @@ const QUESTIONS = [
 export const Questions = () => (
   <section
     id="gyik"
-    className={`${styles.section} grid scroll-mt-6 gap-x-16 gap-y-10 py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:py-28`}
+    className="wrap grid scroll-mt-6 gap-x-16 gap-y-10 pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:pt-36"
   >
-    <h2 className={styles.title}>Gyakori kérdések</h2>
-    <div className="divide-y-2 divide-ink border-y-2 border-ink">
+    <Title first="Gyakori" second="kérdések" />
+    <div className="space-y-3">
       {QUESTIONS.map(([question, answer]) => (
         // The browser's own answer box is animated: it restarts on every opening.
         <details
           key={question}
-          className="group motion-safe:[&[open]::details-content]:animate-reveal"
+          className="glass group rounded-panel motion-safe:[&[open]::details-content]:animate-reveal"
         >
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-bold [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-panel py-4 pl-6 pr-4 text-lg [&::-webkit-details-marker]:hidden">
             {question}
-            <span
-              aria-hidden="true"
-              className="relative h-8 w-8 shrink-0 rounded-full border-[3px] border-ink bg-white before:absolute before:inset-x-[6px] before:top-1/2 before:h-[3px] before:-translate-y-1/2 before:bg-ink after:absolute after:inset-y-[6px] after:left-1/2 after:w-[3px] after:-translate-x-1/2 after:bg-ink after:transition-transform after:duration-200 group-open:after:scale-y-0"
-            />
+            <span aria-hidden="true" className="disc">
+              <span className="relative h-4 w-4 before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-ink after:absolute after:inset-y-0 after:left-1/2 after:w-px after:bg-ink after:transition-transform after:duration-200 group-open:after:scale-y-0" />
+            </span>
           </summary>
-          <div className="max-w-[65ch] pb-6 leading-relaxed">{answer}</div>
+          <div className="max-w-[65ch] px-6 pb-6 leading-relaxed text-ink/80">
+            {answer}
+          </div>
         </details>
       ))}
     </div>
@@ -153,29 +168,18 @@ export const Questions = () => (
 );
 
 export const Close = () => (
-  <>
-    <section className="pt-4">
-      <div className={styles.bundle} aria-hidden="true">
-        {[...ROUTES].reverse().map((color) => (
-          <span key={color} style={{ background: color }} />
-        ))}
-      </div>
-      <div
-        className={`${styles.section} flex flex-wrap items-center justify-between gap-x-12 gap-y-8 py-16 lg:py-24`}
+  <div className="wrap pb-6 pt-24 lg:pt-36">
+    <section className="screen flex flex-wrap items-end justify-between gap-x-12 gap-y-8 rounded-[40px] border-2 border-white/60 px-6 py-14 sm:px-10 lg:p-16">
+      <Title first="Nézd meg," second="hova megy a pénzed." />
+      <Link
+        href="/app#adatok"
+        className="inline-flex min-h-[60px] items-center rounded-full bg-black px-9 text-lg text-white transition-colors hover:bg-ink/80"
       >
-        <h2 className={styles.title}>Nézd meg, hova megy a pénzed.</h2>
-        <Link
-          href="/app#adatok"
-          className="inline-flex min-h-[60px] items-center rounded-lg bg-action px-8 text-lg font-semibold text-white transition-colors hover:bg-action-dark"
-        >
-          Kivonat feltöltése
-        </Link>
-      </div>
+        Kivonat feltöltése
+      </Link>
     </section>
-    <footer
-      className={`${styles.section} flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line py-8 text-sm font-semibold`}
-    >
-      <p className="mr-auto text-xl font-bold">Budget</p>
+    <footer className="flex flex-wrap items-center gap-x-6 gap-y-3 px-2 pt-8">
+      <p className="mr-auto text-2xl">Budget</p>
       {[
         ['GitHub', REPO],
         ['Twitter', 'https://twitter.com/gasparrobi'],
@@ -192,5 +196,5 @@ export const Close = () => (
         </a>
       ))}
     </footer>
-  </>
+  </div>
 );

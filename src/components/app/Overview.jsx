@@ -1,10 +1,19 @@
 import { useMemo, useState } from 'react';
+import {
+  ArrowDownLeftIcon,
+  ArrowUpRightIcon,
+  ChartPieIcon,
+  ChevronRightIcon,
+  FlagIcon,
+} from '@heroicons/react/24/outline';
+import { DATA } from '../../lib/colors';
 import { formatMonth, formatPercent } from '../../lib/format';
 import { groupExpenses, limitProgress, monthOf, monthly, totals } from '../../lib/stats';
 import useRankMotion from '../../hooks/useRankMotion';
 import Amount from './Amount';
 import { monthlyChart } from './charts';
-import CategoryChart from './CategoryChart';
+import { BalanceCard, SpendingCard, Tile } from './cards';
+import Delta from './Delta';
 import LimitLine from './LimitLine';
 import TimeChart from './TimeChart';
 import { Button, Empty, Panel, inputClass } from './ui';
@@ -38,21 +47,12 @@ const dailyRunning = (transactions, month, stopAtLast) => {
   });
 };
 
-const Stat = ({ label, value, note }) => (
-  <div className="flex-1 px-5 py-4 sm:px-6">
-    <dt className="text-sm text-muted">{label}</dt>
-    <dd className="mt-1 text-2xl font-bold xl:text-3xl">
-      <Amount value={value} />
-    </dd>
-    {note && <dd className="mt-1 text-sm text-muted">{note}</dd>}
-  </div>
-);
-
 export default function Overview({
   transactions,
   months,
   period,
   limits,
+  goals,
   colorOf,
   onOpen,
 }) {
@@ -73,14 +73,14 @@ export default function Overview({
         .slice(0, 6),
     [visible, partnerOrder]
   );
+  const allLimits = useMemo(
+    () => (limitMonth ? limitProgress(transactions, limits, limitMonth) : []),
+    [transactions, limits, limitMonth]
+  );
   const limitItems = useMemo(
     () =>
-      limitMonth
-        ? limitProgress(transactions, limits, limitMonth)
-            .sort((a, b) => b.spent / b.limit - a.spent / a.limit)
-            .slice(0, 4)
-        : [],
-    [transactions, limits, limitMonth]
+      [...allLimits].sort((a, b) => b.spent / b.limit - a.spent / a.limit).slice(0, 4),
+    [allLimits]
   );
   const limitList = useRankMotion(limitItems);
 
@@ -94,7 +94,10 @@ export default function Overview({
       period === months[months.length - 1]
     );
     const before = previousMonth(period);
-    const past = dailyRunning(transactions, before, false);
+    const earlier = months.includes(before)
+      ? dailyRunning(transactions, before, false)
+      : null;
+    const sameDay = (index) => earlier[Math.min(index, earlier.length - 1)];
     return {
       title: 'Költés napról napra, összeadva',
       points: current.map((_, index) => ({
@@ -107,80 +110,134 @@ export default function Overview({
           id: 'now',
           name: formatMonth(period),
           kind: 'area',
-          color: '#0067c8',
+          color: DATA,
           values: current,
         },
-        ...(months.includes(before)
+        ...(earlier
           ? [
               {
                 id: 'past',
                 name: formatMonth(before),
                 kind: 'line',
-                color: '#7b8594',
-                values: current.map((_, index) => past[Math.min(index, past.length - 1)]),
+                color: '#747982',
+                values: current.map((_, index) => sameDay(index)),
               },
             ]
           : []),
       ],
+      compare:
+        earlier &&
+        ((index) => ({
+          now: current[index],
+          before: sameDay(index),
+          text: 'az előző hónap azonos napjához képest',
+        })),
     };
   }, [isMonth, transactions, months, period]);
 
-  const saved = sums.income > 0 && sums.balance > 0 ? sums.balance / sums.income : null;
+  const past = isMonth
+    ? totals(transactions.filter((tx) => monthOf(tx) === previousMonth(period)))
+    : null;
+  const savings = goals.reduce((sum, goal) => sum + goal.saved, 0);
+  const target = goals.reduce((sum, goal) => sum + goal.target, 0);
+  const over = allLimits.filter((item) => item.status === 'over').length;
+  const average = (value) =>
+    months.length > 1 && (
+      <>
+        Havi átlag: <Amount value={value / months.length} />
+      </>
+    );
 
   return (
-    <div className="grid gap-5 xl:grid-cols-3">
-      <dl className="flex flex-col divide-y divide-line rounded-xl border border-line bg-white sm:flex-row sm:divide-x sm:divide-y-0 xl:col-span-3">
-        <Stat label="Bevétel" value={sums.income} />
-        <Stat
-          label="Kiadás"
-          value={sums.expense}
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+      <BalanceCard sums={sums} className="xl:col-span-5" />
+      <dl className="grid grid-cols-2 gap-3 sm:gap-4 xl:col-span-7">
+        <Tile
+          icon={ArrowDownLeftIcon}
+          color="#0b7a4b"
+          label="Bevétel"
+          value={sums.income}
           note={
-            !isMonth &&
-            months.length > 1 && (
-              <>
-                Havi átlag: <Amount value={sums.expense / months.length} />
-              </>
+            past ? (
+              <Delta now={sums.income} before={past.income} goodWhenUp />
+            ) : (
+              average(sums.income)
             )
           }
         />
-        <Stat
-          label="Egyenleg"
-          value={sums.balance}
+        <Tile
+          icon={ArrowUpRightIcon}
+          color="#c22f5e"
+          label="Kiadás"
+          value={sums.expense}
           note={
-            saved === null
-              ? sums.balance < 0 && 'Többet költöttél, mint amennyi bejött.'
-              : `A bevétel ${formatPercent(saved)}-a megmaradt.`
+            past ? (
+              <Delta now={sums.expense} before={past.expense} />
+            ) : (
+              average(sums.expense)
+            )
+          }
+        />
+        <Tile
+          icon={FlagIcon}
+          color="#8a4bd0"
+          label="Félretéve"
+          value={savings}
+          note={
+            target ? `A céljaid ${formatPercent(savings / target)}-a` : 'Még nincs célod'
+          }
+        />
+        <Tile
+          icon={ChartPieIcon}
+          color="#3f6fd8"
+          label="Maradt a keretekből"
+          value={allLimits.reduce((sum, item) => sum + Math.max(item.left, 0), 0)}
+          note={
+            !allLimits.length
+              ? 'Még nincs kereted'
+              : over
+              ? `${over} keret felett vagy`
+              : formatMonth(limitMonth)
           }
         />
       </dl>
 
-      <Panel title={chart.title} className="xl:col-span-2">
-        <TimeChart {...chart} />
-      </Panel>
+      <SpendingCard
+        groups={categories}
+        colorOf={colorOf}
+        total={sums.expense}
+        note={
+          past ? (
+            <Delta
+              now={sums.expense}
+              before={past.expense}
+              text="az előző hónaphoz képest"
+            />
+          ) : (
+            'Teljes időszak'
+          )
+        }
+        className="xl:col-span-7"
+      />
 
       <Panel
         title="Havi keretek"
+        className="xl:col-span-5"
         action={
           <Button variant="quiet" className="-mr-4" onClick={() => onOpen('keretek')}>
             Szerkesztés
+            <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
           </Button>
         }
       >
         {limitItems.length ? (
-          <>
-            <p className="-mt-3 mb-5 text-sm text-muted">{formatMonth(limitMonth)}</p>
-            <div ref={limitList} className="space-y-6">
-              {limitItems.map((item) => (
-                <div
-                  key={item.category}
-                  data-rank={item.category}
-                  className="relative bg-white"
-                >
-                  <LimitLine item={item} color={colorOf(item.category)} />
-                </div>
-              ))}
-            </div>
-          </>
+          <div ref={limitList} className="space-y-6">
+            {limitItems.map((item) => (
+              <div key={item.category} data-rank={item.category} className="relative">
+                <LimitLine item={item} color={colorOf(item.category)} />
+              </div>
+            ))}
+          </div>
         ) : (
           <Empty>
             Még nincs havi kereted. Állíts be egyet egy kategóriára, és itt látod majd,
@@ -189,12 +246,13 @@ export default function Overview({
         )}
       </Panel>
 
-      <Panel title="Kiadások kategóriánként" className="xl:col-span-2">
-        <CategoryChart groups={categories} colorOf={colorOf} />
+      <Panel className="xl:col-span-7">
+        <TimeChart {...chart} />
       </Panel>
 
       <Panel
         title="Partnerek"
+        className="xl:col-span-5"
         action={
           <select
             aria-label="Partnerek sorrendje"
@@ -208,22 +266,19 @@ export default function Overview({
         }
       >
         {partners.length ? (
-          <ul className="divide-y divide-line">
+          <ul className="space-y-3.5">
             {partners.map((partner) => (
-              <li
-                key={partner.name}
-                className="flex justify-between gap-4 py-2.5 first:pt-0 last:pb-0"
-              >
-                <span className="min-w-0">
-                  <span className="block truncate font-semibold" title={partner.name}>
+              <li key={partner.name} className="flex items-center gap-3">
+                <span className="disc text-lg font-light" aria-hidden="true">
+                  {partner.name.slice(0, 1).toLocaleUpperCase('hu')}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate" title={partner.name}>
                     {partner.name}
                   </span>
                   <span className="text-sm text-muted">{partner.count} tranzakció</span>
                 </span>
-                <Amount
-                  value={partner.amount}
-                  className="shrink-0 font-semibold tabular-nums"
-                />
+                <Amount value={partner.amount} className="shrink-0 tabular-nums" />
               </li>
             ))}
           </ul>

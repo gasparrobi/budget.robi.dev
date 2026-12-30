@@ -1,35 +1,49 @@
-import { useContext, useEffect, useRef, useState } from 'react';
-import { formatFt, formatShort } from '../../lib/format';
-import { HideContext, useAmount } from './Amount';
+import { useContext, useEffect, useId, useRef, useState } from 'react';
+import { INK } from '../../lib/colors';
+import { formatFt } from '../../lib/format';
+import { BigAmount, HideContext, useAmount } from './Amount';
+import Delta from './Delta';
 
-const HEIGHT = 360;
-const TOP = 12;
-const BOTTOM = 28;
+const TOP = 14;
+const BOTTOM = 30;
 
-const niceMax = (value) => {
-  if (value <= 0) return 1;
-  const unit = 10 ** Math.floor(Math.log10(value));
-  return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].find((step) => step * unit >= value) * unit;
+// A smooth line that never swings past its own points (monotone cubic).
+const smooth = (points) => {
+  if (points.length < 2) return points.length ? `M${points[0]}` : '';
+  const slopes = points
+    .slice(1)
+    .map(([x, y], i) => (y - points[i][1]) / (x - points[i][0] || 1));
+  const tangents = points.map((_, i) => {
+    const before = slopes[i - 1] ?? slopes[i];
+    const after = slopes[i] ?? slopes[i - 1];
+    return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
+  });
+  return points.slice(1).reduce((path, [x, y], i) => {
+    const [px, py] = points[i];
+    const third = (x - px) / 3;
+    return `${path}C${px + third},${py + tangents[i] * third} ${x - third},${
+      y - tangents[i + 1] * third
+    } ${x},${y}`;
+  }, `M${points[0]}`);
 };
 
-const columnPath = (x, y, width, base) => {
-  const r = Math.min(4, width / 2, base - y);
-  return `M${x},${base}V${y + r}Q${x},${y} ${x + r},${y}H${x + width - r}Q${
-    x + width
-  },${y} ${x + width},${y + r}V${base}Z`;
-};
-
-const linePath = (points) =>
-  points.map(([x, y], index) => `${index ? 'L' : 'M'}${x},${y}`).join('');
-
-// Series: { id, name, kind: 'column' | 'line' | 'area', color, values }.
+// Series: { id, name, kind: 'area' | 'line', color, values }. The first series leads: the
+// large amount above the chart is its value at the chosen point.
 // A null value ends a line early, for example in a month that is still running.
-export default function TimeChart({ title, points, series }) {
+export default function TimeChart({
+  title,
+  points,
+  series,
+  compare,
+  action,
+  height = 250,
+}) {
   const wrap = useRef(null);
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState(null);
   const hidden = useContext(HideContext);
   const amount = useAmount();
+  const fade = useId().replace(/:/g, '');
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
@@ -37,158 +51,150 @@ export default function TimeChart({ title, points, series }) {
     return () => observer.disconnect();
   }, []);
 
-  const left = hidden ? 0 : 48;
-  const band = points.length ? (width - left) / points.length : 0;
-  const base = HEIGHT - BOTTOM;
-  const max = niceMax(
-    Math.max(...series.flatMap((item) => item.values.map((v) => v ?? 0)), 0)
+  const lead = series[0];
+  const last = lead.values.reduce(
+    (found, value, index) => (value === null ? found : index),
+    0
   );
-  const x = (index) => left + band * (index + 0.5);
+  const focus = Math.min(active ?? last, points.length - 1);
+  const band = points.length ? width / points.length : 0;
+  const base = height - BOTTOM;
+  const max =
+    Math.max(...series.flatMap((item) => item.values.map((v) => v ?? 0)), 1) * 1.08;
+  const x = (index) => band * (index + 0.5);
   const y = (value) => base - (value / max) * (base - TOP);
-  const labelEvery = Math.max(1, Math.ceil(44 / (band || 1)));
-  const focus = active === null ? null : Math.min(active, points.length - 1);
+  const labelEvery = Math.max(1, Math.ceil(46 / (band || 1)));
+  const marked = lead.values[focus] !== null;
 
   const selectAt = (event) => {
     const offset = event.clientX - event.currentTarget.getBoundingClientRect().left;
-    const index = Math.floor((offset - left) / band);
-    setActive(index >= 0 && index < points.length ? index : null);
+    setActive(Math.min(Math.max(Math.floor(offset / band), 0), points.length - 1));
   };
 
   const onKeyDown = (event) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (!step) return;
     event.preventDefault();
-    setActive((focus === null ? -1 : focus) + step < 0 ? 0 : (focus ?? -1) + step);
+    setActive(Math.min(Math.max(focus + step, 0), points.length - 1));
   };
 
   return (
     <figure className="m-0">
-      <figcaption className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      <div className="flex items-start justify-between gap-4">
+        <h2 className="text-lg font-light text-muted">{title}</h2>
+        {action}
+      </div>
+      <div role="status">
+        <p className="mt-1 text-[34px] font-light leading-tight tracking-[-0.02em] sm:text-[40px]">
+          {marked ? <BigAmount value={lead.values[focus]} /> : '–'}
+        </p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+          <span>{points[focus]?.title}</span>
+          {marked && compare && <Delta {...compare(focus)} />}
+        </p>
+      </div>
+      <figcaption className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
         {series.map((item) => (
           <span key={item.id} className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className={
-                item.kind === 'column' ? 'h-3 w-3 rounded-sm' : 'h-0.5 w-4 rounded'
-              }
+              className="h-0.5 w-4 rounded"
               style={{ background: item.color }}
             />
             {item.name}
+            {item !== lead && item.values[focus] !== null && (
+              <span className="tabular-nums text-ink">{amount(item.values[focus])}</span>
+            )}
           </span>
         ))}
       </figcaption>
 
-      <div ref={wrap} className="relative" style={{ height: HEIGHT }}>
+      <div ref={wrap} className="mt-2" style={{ height }}>
         {width > 0 && (
           <svg
             width={width}
-            height={HEIGHT}
+            height={height}
             role="img"
             aria-label={`${title}. A bal és jobb nyíllal lépkedhetsz az értékek között.`}
             tabIndex={0}
-            className="block touch-pan-y rounded-lg"
+            className="block touch-pan-y overflow-visible rounded-2xl"
             onKeyDown={onKeyDown}
-            onFocus={(event) => {
-              if (event.currentTarget.matches(':focus-visible')) {
-                setActive((current) => current ?? points.length - 1);
-              }
-            }}
             onBlur={() => setActive(null)}
             onPointerLeave={(event) => event.pointerType === 'mouse' && setActive(null)}
             onPointerDown={selectAt}
             onPointerMove={selectAt}
           >
-            {[0, 0.25, 0.5, 0.75, 1].map((step) => (
-              <g key={step}>
-                <line
-                  x1={left}
-                  x2={width}
-                  y1={y(max * step)}
-                  y2={y(max * step)}
-                  stroke="#e4e8ee"
+            <defs>
+              <linearGradient id={fade} x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor="#d9d3f5" stopOpacity="0.95" />
+                <stop offset="1" stopColor="#dedcf0" stopOpacity="0.45" />
+              </linearGradient>
+            </defs>
+            {series.map((item) => {
+              const path = item.values.flatMap((value, index) =>
+                value === null ? [] : [[x(index), y(value)]]
+              );
+              if (!path.length) return null;
+              return (
+                <g key={item.id}>
+                  {item.kind === 'area' && (
+                    <path
+                      d={`${smooth(path)}L${path[path.length - 1][0]},${base}L${
+                        path[0][0]
+                      },${base}Z`}
+                      fill={`url(#${fade})`}
+                    />
+                  )}
+                  <path
+                    d={smooth(path)}
+                    fill="none"
+                    stroke={item.color}
+                    strokeWidth={1.6}
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                  />
+                </g>
+              );
+            })}
+            {marked && (
+              <g>
+                <rect
+                  x={x(focus) - Math.max(band, 14) / 2}
+                  y={y(lead.values[focus])}
+                  width={Math.max(band, 14)}
+                  height={base - y(lead.values[focus])}
+                  fill="#fff"
+                  opacity={0.4}
                 />
-                {!hidden && (
-                  <text
-                    x={0}
-                    y={y(max * step) + 4}
-                    className="fill-muted text-xs tabular-nums"
-                  >
-                    {formatShort(max * step)}
-                  </text>
-                )}
-              </g>
-            ))}
-            {focus !== null && (
-              <rect
-                x={left + band * focus}
-                y={TOP}
-                width={band}
-                height={base - TOP}
-                rx={6}
-                fill="#0a0b0f"
-                opacity={0.05}
-              />
-            )}
-            {series
-              .filter((item) => item.kind === 'column')
-              .map((item) => {
-                const size = Math.min(24, band * 0.6);
-                return item.values.map(
-                  (value, index) =>
-                    value > 0 && (
-                      <path
-                        key={`${item.id}-${points[index].id}`}
-                        d={columnPath(x(index) - size / 2, y(value), size, base)}
-                        fill={item.color}
+                <path
+                  d={`M${x(focus)},${y(lead.values[focus])}V${base}`}
+                  stroke={INK}
+                  strokeOpacity={0.35}
+                  strokeDasharray="2 3"
+                />
+                {series.map(
+                  (item) =>
+                    item.values[focus] !== null && (
+                      <circle
+                        key={item.id}
+                        cx={x(focus)}
+                        cy={y(item.values[focus])}
+                        r={4.5}
+                        fill="#fff"
+                        stroke={item.color}
+                        strokeWidth={1.6}
                       />
                     )
-                );
-              })}
-            {series
-              .filter((item) => item.kind !== 'column')
-              .map((item) => {
-                const path = item.values.flatMap((value, index) =>
-                  value === null ? [] : [[x(index), y(value)]]
-                );
-                if (!path.length) return null;
-                const end = path[path.length - 1];
-                const value = focus === null ? null : item.values[focus];
-                const mark = value === null ? end : [x(focus), y(value)];
-                return (
-                  <g key={item.id}>
-                    {item.kind === 'area' && (
-                      <path
-                        d={`${linePath(path)}L${end[0]},${base}L${path[0][0]},${base}Z`}
-                        fill={item.color}
-                        opacity={0.1}
-                      />
-                    )}
-                    <path
-                      d={linePath(path)}
-                      fill="none"
-                      stroke={item.color}
-                      strokeWidth={2}
-                      strokeLinejoin="round"
-                      strokeLinecap="round"
-                    />
-                    <circle
-                      cx={mark[0]}
-                      cy={mark[1]}
-                      r={5}
-                      fill={item.color}
-                      stroke="#fff"
-                      strokeWidth={2}
-                    />
-                  </g>
-                );
-              })}
+                )}
+              </g>
+            )}
             {points.map(
               (point, index) =>
                 index % labelEvery === 0 && (
                   <text
                     key={point.id}
                     x={x(index)}
-                    y={HEIGHT - 6}
+                    y={height - 6}
                     textAnchor="middle"
                     className="fill-muted text-xs"
                   >
@@ -198,50 +204,22 @@ export default function TimeChart({ title, points, series }) {
             )}
           </svg>
         )}
-        {focus !== null && width > 0 && (
-          <div
-            role="status"
-            className="pointer-events-none absolute top-0 z-10 w-max max-w-[220px] rounded-lg border border-line bg-white px-3 py-2 text-sm shadow-lg"
-            style={
-              x(focus) > width / 2
-                ? { right: width - x(focus) + band / 2 + 4 }
-                : { left: x(focus) + band / 2 + 4 }
-            }
-          >
-            <p className="mb-1 font-semibold">{points[focus].title}</p>
-            {series.map(
-              (item) =>
-                item.values[focus] !== null && (
-                  <p key={item.id} className="flex items-center justify-between gap-4">
-                    <span className="flex items-center gap-2 text-muted">
-                      <span
-                        aria-hidden="true"
-                        className="h-2 w-2 rounded-full"
-                        style={{ background: item.color }}
-                      />
-                      {item.name}
-                    </span>
-                    <span className="font-semibold tabular-nums">
-                      {amount(item.values[focus])}
-                    </span>
-                  </p>
-                )
-            )}
-          </div>
-        )}
       </div>
 
       <details className="mt-3 text-sm">
-        <summary className="w-max cursor-pointer rounded font-semibold text-action">
+        <summary className="w-max cursor-pointer rounded text-muted hover:text-ink">
           Adatok táblázatban
         </summary>
         <div className="mt-3 max-h-72 overflow-auto">
           <table className="w-full text-left tabular-nums">
             <thead>
               <tr className="border-b border-line">
-                <th className="py-2 pr-4 font-semibold">Időszak</th>
+                <th className="py-2 pr-4 font-normal text-muted">Időszak</th>
                 {series.map((item) => (
-                  <th key={item.id} className="py-2 pr-4 text-right font-semibold">
+                  <th
+                    key={item.id}
+                    className="py-2 pr-4 text-right font-normal text-muted"
+                  >
                     {item.name}
                   </th>
                 ))}

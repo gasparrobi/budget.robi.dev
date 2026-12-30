@@ -1,5 +1,4 @@
 import Head from 'next/head';
-import DemoYear from '../components/landing/DemoYear';
 import Hero from '../components/landing/Hero';
 import { Close, DataPromise, Questions, Steps } from '../components/landing/Sections';
 
@@ -30,7 +29,6 @@ export default function Home() {
       <main>
         <Hero />
         <Steps />
-        <DemoYear />
         <DataPromise />
         <Questions />
       </main>

@@ -27,7 +27,7 @@ export default function Limits({
   const [editing, setEditing] = useState(null);
   const [category, setCategory] = useState('');
   const [error, setError] = useState('');
-  const month = period === 'all' ? months[months.length - 1] : period;
+  const month = period === 'all' ? null : period;
   const items = month ? limitProgress(transactions, limits, month) : [];
   const free = categories.filter((name) => !(name in limits));
   const chosen = free.includes(category) ? category : free[0] ?? '';
@@ -48,7 +48,7 @@ export default function Limits({
   };
 
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-3">
+    <div className="grid items-start gap-4 xl:grid-cols-3">
       <Panel
         title={month ? `Keretek, ${formatMonth(month)}` : 'Keretek'}
         className="xl:col-span-2"
@@ -151,7 +151,7 @@ export default function Limits({
           <Empty>Minden kategóriádnak van már kerete.</Empty>
         )}
         {error && (
-          <p role="alert" className="mt-4 text-sm font-semibold text-danger">
+          <p role="alert" className="mt-4 text-sm text-danger">
             {error}
           </p>
         )}

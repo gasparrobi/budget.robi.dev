@@ -7,7 +7,7 @@ related_targets: []
 
 # Landing page (/)
 
-Scope: the public landing page. Mode: Persuade. The app at /app is a separate Operate surface in the category standard, sharing this page's type, blue and category colours (user's choice).
+Scope: the public landing page. Mode: Persuade. The app at /app is a separate Operate surface in the category standard, sharing this page's type, cards and category colours (user's choice).
 
 Audience and job: people with a Hungarian bank account who arrive as strangers. They should understand within seconds that a bank export becomes a clear picture and monthly limits, then upload a file or open the demo.
 
@@ -15,21 +15,21 @@ Proof and content: the working demo; what happens to the data today; real export
 
 Constraints: Hungarian copy; no invented customers, ratings or bank affiliation; numbers stay easy to read; nothing playful or gimmicky; works without motion.
 
-Approved comp: `.impeccable/mocks/metro-koteg.png`. Each line keeps one colour from start to end; the comp's mid-line colour changes are a defect.
+Visual reference: a picture the user supplied on 30 December 2026 with "I want this style exactly". It replaced the silver line drawing and the coloured metro map before it. It is a style reference, not a comp of this page.
 
-Typeface: Encode Sans, self-hosted. The user chose "Yes, download it (Recommended)" when asked about downloading it to `public/fonts`.
+Typeface: Outfit, self-hosted. The user approved the download.
 
 ## Direction contract
 
-THESIS: Your income is one bundle of lines, and you can follow every line to its limit. Refuses the headline-beside-dashboard-screenshot arrangement.
+THESIS: The product is the picture. Three phone screens, made of the app's own cards and demo data, show what a visitor gets.
 
-OWN-WORLD: White enamel ground, near-black signage sans, four flat route colours (yellow, red, blue, green), thick lines with rounded bends, white station dots with dark outlines, blue actions with small radii.
+OWN-WORLD: Blurred grey, pink and blue light; large rounded glass panels; black pills; light geometric type with two-tone headings; strong colour only in data.
 
-STORY: Income splits into categories; each category has a monthly limit; a bank export is all it takes; the data stays in the browser today. The visitor uploads or opens the demo.
+STORY: A bank export becomes a clear picture and monthly limits; the data stays in the browser. The visitor uploads or opens the demo.
 
-FIRST VIEWPORT: The bundle enters at the left edge under the navigation, carries the income label, bends down past the centre and fans into four columns that end at limit stations. Headline, one line and two actions fill the white space at the right. "Havi keretek" sits at the lower left.
+FIRST VIEWPORT: Two-tone headline at the left, one line and two actions at the right, and the tops of three phone screens below.
 
-FORM: Budapest metro map, pick card, second-ranked in the shown hand and chosen by the user over the assigned direction. seed:51f41299ea4b9e4f
+FORM: The user's own reference picture.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 

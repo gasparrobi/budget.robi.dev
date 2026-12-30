@@ -9,12 +9,12 @@ export default function Imports({ imports, isDemo, onFile, busy, onDrop, onDelet
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-3">
+    <div className="grid items-start gap-4 xl:grid-cols-3">
       <Panel title="Kivonat feltöltése" className="xl:col-span-2">
         <label
           className={clsx(
-            'flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors focus-within:border-action hover:border-action',
-            over ? 'border-action bg-action/10' : 'border-line-strong'
+            'flex cursor-pointer flex-col items-center gap-2 rounded-[22px] border border-dashed px-6 py-12 text-center transition-colors focus-within:border-indigo hover:border-ink hover:bg-white/40',
+            over ? 'border-indigo bg-white/70' : 'border-line-strong'
           )}
           onDragOver={(event) => {
             event.preventDefault();
@@ -27,8 +27,14 @@ export default function Imports({ imports, isDemo, onFile, busy, onDrop, onDelet
             onFile(event.dataTransfer.files[0]);
           }}
         >
-          <ArrowUpTrayIcon className="h-7 w-7 text-action" aria-hidden="true" />
-          <span className="font-semibold">
+          <span className="disc mb-1 h-14 w-14">
+            <ArrowUpTrayIcon
+              className="h-6 w-6 text-indigo"
+              strokeWidth={1.4}
+              aria-hidden="true"
+            />
+          </span>
+          <span className="text-lg">
             {busy ? 'Feldolgozás…' : 'Válassz egy fájlt, vagy húzd ide'}
           </span>
           <span className="text-sm text-muted">
@@ -50,13 +56,13 @@ export default function Imports({ imports, isDemo, onFile, busy, onDrop, onDelet
           egyszer számoljuk.
         </p>
 
-        <h3 className="mb-2 mt-8 font-bold">Feltöltött kivonatok</h3>
+        <h3 className="mb-2 mt-8 text-lg font-light text-muted">Feltöltött kivonatok</h3>
         {imports.length ? (
           <ul className="divide-y divide-line">
             {imports.map((item) => (
               <li key={item.id} className="flex items-center justify-between gap-3 py-3">
                 <span className="min-w-0">
-                  <span className="block truncate font-semibold">{item.name}</span>
+                  <span className="block truncate font-normal">{item.name}</span>
                   <span className="text-sm text-muted">
                     {formatDate(item.from)} – {formatDate(item.to)}, {item.count}{' '}
                     tranzakció
@@ -91,7 +97,7 @@ export default function Imports({ imports, isDemo, onFile, busy, onDrop, onDelet
           <div className="mt-6 border-t border-line pt-5">
             {confirming ? (
               <>
-                <p className="mb-3 text-sm font-semibold">
+                <p className="mb-3 text-sm">
                   Minden kivonat, módosítás, keret és cél törlődik. Ezt nem lehet
                   visszavonni.
                 </p>
