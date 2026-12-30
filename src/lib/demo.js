@@ -33,16 +33,21 @@ const HOUSING = [
 
 const roundTo = (value, step) => Math.round(value / step) * step;
 
-export const demoState = (today = new Date()) => {
+// Twelve complete months. With `running`, the app also gets the days of this month so far and
+// a transfer between own accounts, so the forecast and the suggestions have something to show.
+export const demoState = (today = new Date(), { running = false } = {}) => {
   const next = random(20260104);
   const between = (min, max) => min + next() * (max - min);
   const pick = (list) => list[Math.floor(next() * list.length)];
   const transactions = [];
 
-  for (let offset = 12; offset >= 1; offset -= 1) {
+  // In the first week the new month would look empty, so it is left out.
+  const lastOffset = running && today.getDate() > 7 ? 0 : 1;
+  for (let offset = 12; offset >= lastOffset; offset -= 1) {
     const first = new Date(today.getFullYear(), today.getMonth() - offset, 1);
     const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-    const add = (day, direction, amount, category, partner) =>
+    const add = (day, direction, amount, category, partner) => {
+      if (offset === 0 && day > today.getDate()) return;
       transactions.push({
         date: [
           first.getFullYear(),
@@ -54,6 +59,7 @@ export const demoState = (today = new Date()) => {
         category,
         partner,
       });
+    };
 
     // 11 × 528 000 plus a bonus month comes to 6 523 000 Ft a year.
     add(5, 'in', offset === 1 ? 715000 : 528000, 'Munkabér', 'Minta Kft.');
@@ -73,6 +79,10 @@ export const demoState = (today = new Date()) => {
       }
     });
     if (offset % 4 === 1) add(20, 'out', 64900, 'Elektronikai eszköz', 'Alza');
+    if (running && offset === 2) {
+      add(9, 'out', 150000, 'Átutalás', 'Minta Anna');
+      add(10, 'in', 150000, 'Átutalás', 'Minta Anna');
+    }
   }
 
   const deadline = new Date(today.getFullYear(), today.getMonth() + 8, 1);

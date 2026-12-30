@@ -41,6 +41,8 @@ This describes the current mechanism. The long-term claim depends on the open ba
 - A transaction table with search, filters (direction, categories, state, dates, amounts), sorting and multiple selection. One or many transactions can be recategorized, excluded from totals, or deleted. Each change can be undone, and deleted transactions can be restored later; their bank rows stay in the browser until the import or all data is deleted.
 - Partner rules: every transaction whose partner contains a text goes into a category, for existing and later imports. The user's own choice for a transaction wins over a rule, and the longest matching text wins between rules.
 - Recurring payments: finds weekly, monthly, quarterly and yearly expenses from their dates and amounts, and shows the monthly cost, the next expected date, price changes, new and stopped ones. Judged at the last day of the data. The user can hide a payment that is not really recurring.
+- Own transfers: suggests groups that look like money moved between the user's own accounts, by equal amounts leaving and arriving within days, or by name. Nothing is left out until the user confirms; the answer also covers later imports.
+- Month-end forecast: what is spent, plus recurring bills still to come, plus usual everyday spending from the last 90 days. Only for the current month, counted from the last day of the data.
 - Backup: all own data to an unencrypted json file and back; loading one replaces the current data after a confirmation. The filtered transaction list can be downloaded as xlsx.
 - "Összegek elrejtése" hides amounts for viewing around other people.
 - "Minden adat törlése" removes everything stored and returns to the demo.

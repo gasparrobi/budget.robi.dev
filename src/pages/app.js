@@ -18,6 +18,7 @@ import Imports from '../components/app/Imports';
 import Limits from '../components/app/Limits';
 import Overview from '../components/app/Overview';
 import Recurring from '../components/app/Recurring';
+import Transfers from '../components/app/Transfers';
 import Transactions from '../components/app/Transactions';
 import { Button, inputClass } from '../components/app/ui';
 import useBudget from '../hooks/useBudget';
@@ -25,6 +26,8 @@ import { categoryColors } from '../lib/colors';
 import { formatMonth } from '../lib/format';
 import { ImportError } from '../lib/importing';
 import { findRecurring, splitRecurring } from '../lib/recurring';
+import { forecastMonth } from '../lib/forecast';
+import { applyTransfers } from '../lib/transfers';
 import { applyEdits, counted, listMonths } from '../lib/stats';
 
 const VIEWS = [
@@ -34,6 +37,12 @@ const VIEWS = [
     id: 'ismetlodo',
     name: 'Ismétlődő',
     about: 'Előfizetések és számlák',
+    parent: 'tranzakciok',
+  },
+  {
+    id: 'atvezetesek',
+    name: 'Átvezetések',
+    about: 'Saját számlák között',
     parent: 'tranzakciok',
   },
   { id: 'keretek', name: 'Keretek', icon: ChartPieIcon, period: true },
@@ -71,16 +80,17 @@ export default function App() {
     return () => window.removeEventListener('hashchange', change);
   }, []);
 
-  const all = useMemo(
-    () => (budget ? applyEdits(budget.transactions, budget.edits, budget.rules) : []),
-    [budget]
-  );
+  const { all, transfers } = useMemo(() => {
+    const { transactions = [], edits, rules, transfers: answers } = budget ?? {};
+    return applyTransfers(applyEdits(transactions, edits, rules), edits, answers);
+  }, [budget]);
   const active = useMemo(() => counted(all), [all]);
   const kept = useMemo(() => all.filter((tx) => !tx.removed), [all]);
   const recurring = useMemo(
     () => splitRecurring(findRecurring(active), budget?.ignored),
     [active, budget?.ignored]
   );
+  const forecast = useMemo(() => forecastMonth(active, recurring), [active, recurring]);
   const months = useMemo(() => listMonths(kept), [kept]);
   const colorOf = useMemo(() => categoryColors(active), [active]);
   const categories = useMemo(
@@ -304,15 +314,18 @@ export default function App() {
               goals={budget.goals}
               colorOf={colorOf}
               recurring={recurring.active}
+              forecast={forecast}
+              transfers={transfers.open}
               onOpen={open}
             />
           )}
           {budget && inMenu === 'tranzakciok' && (
-            <nav aria-label="Tranzakciók nézetei" className="mb-4 flex gap-2">
+            <nav aria-label="Tranzakciók nézetei" className="mb-4 flex flex-wrap gap-2">
               {[
                 ['tranzakciok', 'Lista'],
                 ['ismetlodo', 'Ismétlődő'],
-              ].map(([id, name]) => (
+                ['atvezetesek', 'Átvezetések', transfers.open.length],
+              ].map(([id, name, count]) => (
                 <a
                   key={id}
                   href={`#${id}`}
@@ -323,9 +336,13 @@ export default function App() {
                   )}
                 >
                   {name}
+                  {count > 0 && ` (${count})`}
                 </a>
               ))}
             </nav>
+          )}
+          {budget && viewId === 'atvezetesek' && (
+            <Transfers {...transfers} onAnswer={store.answerTransfer} />
           )}
           {budget && viewId === 'ismetlodo' && (
             <Recurring
@@ -354,6 +371,7 @@ export default function App() {
               months={months}
               period={currentPeriod}
               limits={budget.limits}
+              forecast={forecast}
               categories={spending}
               colorOf={colorOf}
               onSet={store.setLimit}

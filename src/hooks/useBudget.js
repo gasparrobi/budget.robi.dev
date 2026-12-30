@@ -4,6 +4,8 @@ import { mergeImport, readFile, removeImport } from '../lib/importing';
 import { ruleFinder } from '../lib/rules';
 import { clear, emptyState, load, save } from '../lib/storage';
 
+const appDemo = () => demoState(new Date(), { running: true });
+
 // Drops ?demo from the address, so a reload keeps showing the user's own data.
 const leaveDemoAddress = () => {
   const { pathname, hash } = window.location;
@@ -22,7 +24,7 @@ export default function useBudget() {
     const wantsDemo = new URLSearchParams(window.location.search).has('demo');
     setHasSaved(Boolean(saved));
     setIsDemo(!saved || wantsDemo);
-    setBudget(saved && !wantsDemo ? saved : demoState());
+    setBudget(saved && !wantsDemo ? saved : appDemo());
   }, []);
 
   const commit = useCallback(
@@ -65,6 +67,15 @@ export default function useBudget() {
         ...(ignore ? [key] : []),
       ],
     });
+
+  // Without an answer the question is open again.
+  const answerTransfer = (key, answer) => {
+    const { [key]: before, ...transfers } = budget.transfers;
+    commit({
+      ...budget,
+      transfers: answer ? { ...transfers, [key]: answer } : transfers,
+    });
+  };
 
   // Puts back the corrections that these transactions had before a change, and the rules
   // when those changed.
@@ -114,7 +125,7 @@ export default function useBudget() {
     clear();
     setSaveFailed(false);
     setHasSaved(false);
-    commit(demoState(), true);
+    commit(appDemo(), true);
   };
 
   return {
@@ -129,6 +140,7 @@ export default function useBudget() {
     undoEdits,
     setRules,
     ignorePayment,
+    answerTransfer,
     setLimit,
     removeLimit,
     saveGoal,

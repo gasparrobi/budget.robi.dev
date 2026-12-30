@@ -14,9 +14,11 @@ import {
   sortTransactions,
 } from '../src/lib/filtering.js';
 import { putRule, ruleFinder } from '../src/lib/rules.js';
-import { findRecurring } from '../src/lib/recurring.js';
+import { findRecurring, splitRecurring } from '../src/lib/recurring.js';
 import { parseBackup, toBackup } from '../src/lib/backup.js';
 import { toSheet } from '../src/lib/exporting.js';
+import { applyTransfers, findTransfers } from '../src/lib/transfers.js';
+import { forecastMonth } from '../src/lib/forecast.js';
 import { demoState } from '../src/lib/demo.js';
 import { clear, emptyState, load, save } from '../src/lib/storage.js';
 
@@ -330,12 +332,14 @@ test('a backup gives back the same data and refuses damaged files', () => {
     goals: [{ id: 'g', name: 'Út', target: 10, saved: 0, deadline: null }],
     rules: [{ text: 'lidl', direction: '', category: 'X' }],
     ignored: ['lidl'],
+    transfers: { 'name|x': 'own' },
   };
   assert.deepEqual(parseBackup(toBackup(full)).state, full);
 
   const older = JSON.parse(toBackup(full));
   delete older.state.rules;
   delete older.state.ignored;
+  delete older.state.transfers;
   assert.deepEqual(parseBackup(JSON.stringify(older)).state.rules, []);
 
   const broken = (change) => {
@@ -360,6 +364,7 @@ test('a backup gives back the same data and refuses damaged files', () => {
     (file) => (file.state.limits.X = null),
     (file) => (file.state.goals[0].target = 0),
     (file) => (file.state.rules[0].text = null),
+    (file) => (file.state.transfers['name|x'] = 'igen'),
   ].forEach((change) => assert.throws(broken(change), /sérült/));
 });
 
@@ -377,4 +382,122 @@ test('the Excel file has real dates, signed amounts and no formulas', async () =
   assert.equal(xlsx.SSF.format('yyyy-mm-dd', back.A2.v), '2026-01-05');
   assert.deepEqual([back.E2.v, back.E3.v], [-500, 900]);
   assert.deepEqual([back.B2.t, back.B2.v, back.B2.f], ['s', '=1+1', undefined]);
+});
+
+const move = (date, amount, partner, category = 'Egyéb') => ({
+  id: [date, amount, partner].join('|'),
+  date,
+  amount: Math.abs(amount),
+  direction: amount < 0 ? 'out' : 'in',
+  partner,
+  category,
+});
+
+test('suggests own transfers by matching amounts and by name', () => {
+  const found = findTransfers([
+    move('2026-01-05', -150000, 'Kiss Anna'),
+    move('2026-01-06', 150000, 'KISS ANNA'),
+    move('2026-02-05', -80000, 'Kiss Anna'),
+    move('2026-02-09', 80000, 'Kiss Anna'), // Four days are too many.
+    move('2026-01-10', -30000, 'Közös kassza'),
+    move('2026-01-10', 30000, 'Kiss Anna'),
+    move('2026-01-12', -2000, 'Bolt'),
+    move('2026-01-12', 2000, 'Barát'), // Too small to mean anything.
+    move('2026-01-15', -20000, 'Megtakarítási számla'),
+    move('2026-01-16', -45000, 'OTP', 'Hitelkártya törlesztés'),
+    move('2026-01-17', -200, 'OTP', 'Átvezetés díja'),
+    move('2026-01-18', -90000, 'OTP', 'Hiteltörlesztés'),
+  ]);
+  assert.deepEqual(
+    found.map((group) => [group.kind, group.partners.length, group.amount]),
+    [
+      ['back', 1, 150000],
+      ['card', 1, 45000],
+      ['pair', 2, 30000],
+      ['name', 1, 20000],
+    ]
+  );
+});
+
+test('each side of a transfer is used once, the nearest first', () => {
+  const [group] = findTransfers([
+    move('2026-01-05', -9000, 'A'),
+    move('2026-01-07', -9000, 'A'),
+    move('2026-01-07', 9000, 'A'),
+  ]);
+  assert.deepEqual(
+    group.transactions.map((tx) => tx.date),
+    ['2026-01-07', '2026-01-07']
+  );
+});
+
+test('only confirmed transfers stop counting, and a single choice wins', () => {
+  const list = stats.applyEdits([
+    move('2026-01-05', -150000, 'Kiss Anna'),
+    move('2026-01-06', 150000, 'Kiss Anna'),
+  ]);
+  const key = 'pair|kiss anna|kiss anna';
+  const none = applyTransfers(list);
+  assert.equal(stats.counted(none.all).length, 2);
+  assert.equal(none.transfers.open.length, 1);
+  const own = applyTransfers(list, {}, { [key]: 'own' });
+  assert.equal(stats.counted(own.all).length, 0);
+  assert.deepEqual([own.transfers.open.length, own.transfers.own.length], [0, 1]);
+  const mixed = applyTransfers(
+    list,
+    { [list[0].id]: { excluded: false } },
+    { [key]: 'own' }
+  );
+  assert.equal(stats.counted(mixed.all).length, 1);
+  const byHand = stats.applyEdits(list, {
+    [list[0].id]: { excluded: true },
+    [list[1].id]: { excluded: true },
+  });
+  assert.equal(applyTransfers(byHand).transfers.open.length, 0);
+});
+
+test('the forecast adds bills to come and usual spending', () => {
+  const list = [];
+  for (let day = 1; day <= 30; day += 1) {
+    list.push(move(`2026-04-${String(day).padStart(2, '0')}`, -1000, 'Bolt', 'Étel'));
+  }
+  for (let day = 1; day <= 10; day += 1) {
+    list.push(move(`2026-05-${String(day).padStart(2, '0')}`, -1000, 'Bolt', 'Étel'));
+  }
+  ['02', '03', '04'].forEach((month) =>
+    list.push(move(`2026-${month}-20`, -5000, 'Net', 'Rezsi'))
+  );
+  list.push(move('2026-04-15', -300000, 'Tévé', 'Műszaki'));
+  const recurring = splitRecurring(findRecurring(list));
+  assert.equal(recurring.active.length, 1);
+  const forecast = forecastMonth(list, recurring, new Date(2026, 4, 11));
+  assert.deepEqual([forecast.asOf, forecast.daysLeft], ['2026-05-10', 21]);
+  assert.deepEqual(
+    forecast.bills.map((bill) => [bill.partner, bill.date]),
+    [['Net', '2026-05-20']]
+  );
+  assert.equal(forecast.categories['Műszaki'].total, 0);
+  assert.equal(forecast.categories['Rezsi'].total, 5000);
+  assert.equal(forecast.categories['Étel'].spent, 10000);
+  assert.ok(forecast.categories['Étel'].everyday > 0);
+  const status = (limit, spent) =>
+    stats.limitProgress(list, { Étel: limit }, spent, forecast)[0];
+  assert.equal(status(12000, '2026-05').status, 'risk');
+  assert.equal(status(9000, '2026-05').status, 'over');
+  assert.equal(status(90000, '2026-05').status, 'ok');
+  assert.equal(status(35000, '2026-04').expected, null);
+  // Once the month is over there is nothing left to forecast.
+  assert.equal(forecastMonth(list, recurring, new Date(2026, 5, 1)), null);
+  assert.equal(forecastMonth([], recurring), null);
+});
+
+test('the running demo adds this month and one transfer', () => {
+  const today = new Date(2026, 11, 16);
+  const list = demoState(today, { running: true }).transactions;
+  const full = demoState(today).transactions;
+  assert.equal(list[list.length - 1].date.slice(0, 7), '2026-12');
+  assert.ok(list.every((tx) => tx.date <= '2026-12-16'));
+  assert.equal(list.filter((tx) => tx.date < '2026-12-01').length, full.length + 2);
+  assert.equal(findTransfers(list).length, 1);
+  assert.equal(findTransfers(full).length, 0);
 });

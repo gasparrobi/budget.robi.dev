@@ -1,8 +1,5 @@
+import { toDate, toDay } from './days.js';
 import { plain } from './rules.js';
-
-const DAY = 86400000;
-const toDay = (date) => Date.parse(`${date}T00:00:00Z`) / DAY;
-const toDate = (day) => new Date(day * DAY).toISOString().slice(0, 10);
 
 // `gap` is the accepted number of days between two payments, `late` how many days a payment
 // may be overdue before it counts as stopped, `perMonth` the share that falls on one month.
@@ -17,7 +14,9 @@ export const RHYTHMS = {
 const addMonths = (date, count) => {
   const [year, month, day] = date.split('-').map(Number);
   const last = new Date(Date.UTC(year, month - 1 + count + 1, 0)).getUTCDate();
-  return toDate(Date.UTC(year, month - 1 + count, Math.min(day, last)) / DAY);
+  return new Date(Date.UTC(year, month - 1 + count, Math.min(day, last)))
+    .toISOString()
+    .slice(0, 10);
 };
 
 const same = (a, b) => Math.abs(a - b) <= Math.max(a, b) * 0.01;

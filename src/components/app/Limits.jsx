@@ -2,6 +2,7 @@ import { useContext, useState } from 'react';
 import { formatMonth } from '../../lib/format';
 import { groupExpenses, limitProgress } from '../../lib/stats';
 import Amount, { HideContext } from './Amount';
+import Forecast from './Forecast';
 import LimitLine from './LimitLine';
 import {
   Button,
@@ -18,6 +19,7 @@ export default function Limits({
   months,
   period,
   limits,
+  forecast,
   categories,
   colorOf,
   onSet,
@@ -28,7 +30,7 @@ export default function Limits({
   const [category, setCategory] = useState('');
   const [error, setError] = useState('');
   const month = period === 'all' ? null : period;
-  const items = month ? limitProgress(transactions, limits, month) : [];
+  const items = month ? limitProgress(transactions, limits, month, forecast) : [];
   const free = categories.filter((name) => !(name in limits));
   const chosen = free.includes(category) ? category : free[0] ?? '';
   const group = groupExpenses(transactions, 'category').find(
@@ -112,50 +114,53 @@ export default function Limits({
         )}
       </Panel>
 
-      <Panel title="Új keret">
-        {free.length ? (
-          <form
-            className="space-y-4"
-            noValidate
-            onSubmit={(event) => submit(event, chosen, (form) => form.reset())}
-          >
-            <Field label="Kategória">
-              <select
-                className={inputClass}
-                value={chosen}
-                onChange={(event) => setCategory(event.target.value)}
-              >
-                {free.map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Havi keret (Ft)">
-              <input
-                name="amount"
-                inputMode="numeric"
-                placeholder="60 000"
-                className={inputClass}
-              />
-            </Field>
-            {group && (
-              <p className="text-sm text-muted">
-                Eddigi havi átlagod: <Amount value={group.amount / months.length} />
-              </p>
-            )}
-            <Button type="submit" variant="primary">
-              Keret beállítása
-            </Button>
-          </form>
-        ) : (
-          <Empty>Minden kategóriádnak van már kerete.</Empty>
-        )}
-        {error && (
-          <p role="alert" className="mt-4 text-sm text-danger">
-            {error}
-          </p>
-        )}
-      </Panel>
+      <div className="space-y-4">
+        {forecast && forecast.month === month && <Forecast forecast={forecast} />}
+        <Panel title="Új keret">
+          {free.length ? (
+            <form
+              className="space-y-4"
+              noValidate
+              onSubmit={(event) => submit(event, chosen, (form) => form.reset())}
+            >
+              <Field label="Kategória">
+                <select
+                  className={inputClass}
+                  value={chosen}
+                  onChange={(event) => setCategory(event.target.value)}
+                >
+                  {free.map((name) => (
+                    <option key={name}>{name}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Havi keret (Ft)">
+                <input
+                  name="amount"
+                  inputMode="numeric"
+                  placeholder="60 000"
+                  className={inputClass}
+                />
+              </Field>
+              {group && (
+                <p className="text-sm text-muted">
+                  Eddigi havi átlagod: <Amount value={group.amount / months.length} />
+                </p>
+              )}
+              <Button type="submit" variant="primary">
+                Keret beállítása
+              </Button>
+            </form>
+          ) : (
+            <Empty>Minden kategóriádnak van már kerete.</Empty>
+          )}
+          {error && (
+            <p role="alert" className="mt-4 text-sm text-danger">
+              {error}
+            </p>
+          )}
+        </Panel>
+      </div>
     </div>
   );
 }

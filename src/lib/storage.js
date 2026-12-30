@@ -13,6 +13,8 @@ export const emptyState = () => ({
   rules: [],
   // Payments the user said are not recurring, by the key of src/lib/recurring.js.
   ignored: [],
+  // Answers about own transfers, 'own' or 'not', by the key of src/lib/transfers.js.
+  transfers: {},
 });
 
 // Reads saved data. Data from the previous version of the site is converted;

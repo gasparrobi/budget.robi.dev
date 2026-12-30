@@ -2,12 +2,14 @@ import clsx from 'clsx';
 import {
   CheckCircleIcon,
   ExclamationCircleIcon,
+  ArrowTrendingUpIcon,
   ExclamationTriangleIcon,
 } from '@heroicons/react/20/solid';
 import useTravel from '../../hooks/useTravel';
 import { formatPercent } from '../../lib/format';
 import Amount, { BigAmount } from './Amount';
 import Bar from './Bar';
+import { rounded } from './Forecast';
 import CategoryIcon from './CategoryIcon';
 
 const STATION = 80; // The limit sits at 80% of the width; the rest shows overspending.
@@ -17,6 +19,11 @@ const STATUS = {
   near: {
     text: 'Közel a kerethez',
     icon: ExclamationTriangleIcon,
+    className: 'text-warn',
+  },
+  risk: {
+    text: 'Várhatóan túlléped',
+    icon: ArrowTrendingUpIcon,
     className: 'text-warn',
   },
   over: { text: 'Keret felett', icon: ExclamationCircleIcon, className: 'text-danger' },
@@ -34,6 +41,11 @@ export default function LimitLine({ item, color, children }) {
     delay: over ? 280 : 0,
     arrival: { from: 'inset(0px 100% 0px 0px)', duration: 400, delay: 550 },
   });
+  // Where the month will end, as a pale continuation of the bar.
+  const expected =
+    item.expected > item.spent && item.limit
+      ? Math.min((item.expected / item.limit) * STATION, 100)
+      : 0;
   const { text, icon: Icon, className } = STATUS[item.status];
   return (
     <div>
@@ -58,6 +70,12 @@ export default function LimitLine({ item, color, children }) {
       </div>
       <div className="relative my-3 h-4" aria-hidden="true">
         <span className="absolute inset-x-0 top-1 h-2 rounded-full bg-track" />
+        {expected > 0 && (
+          <span
+            className="absolute left-0 top-1 h-2 rounded-full opacity-30"
+            style={{ width: `${expected}%`, background: color }}
+          />
+        )}
         <span className="absolute left-0 top-1" style={{ width: `${STATION}%` }}>
           <Bar value={ratio} color={color} className="h-2" />
         </span>
@@ -79,6 +97,11 @@ export default function LimitLine({ item, color, children }) {
         <Amount value={item.spent} className="text-ink" /> / <Amount value={item.limit} />{' '}
         ({formatPercent(ratio)})
       </p>
+      {expected > 0 && (
+        <p className="text-sm tabular-nums text-muted">
+          Hó végére ~ <Amount value={rounded(item.expected)} />
+        </p>
+      )}
       {children}
     </div>
   );

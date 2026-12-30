@@ -56,6 +56,8 @@ export default function Overview({
   goals,
   colorOf,
   recurring,
+  forecast,
+  transfers,
   onOpen,
 }) {
   const [partnerOrder, setPartnerOrder] = useState('amount');
@@ -77,8 +79,8 @@ export default function Overview({
   );
   const partnerList = useRankMotion(partners);
   const allLimits = useMemo(
-    () => (limitMonth ? limitProgress(transactions, limits, limitMonth) : []),
-    [transactions, limits, limitMonth]
+    () => (limitMonth ? limitProgress(transactions, limits, limitMonth, forecast) : []),
+    [transactions, limits, limitMonth, forecast]
   );
   const limitItems = useMemo(
     () =>
@@ -144,6 +146,7 @@ export default function Overview({
   const savings = goals.reduce((sum, goal) => sum + goal.saved, 0);
   const target = goals.reduce((sum, goal) => sum + goal.target, 0);
   const over = allLimits.filter((item) => item.status === 'over').length;
+  const risk = allLimits.filter((item) => item.status === 'risk').length;
   const average = (value) =>
     months.length > 1 && (
       <>
@@ -200,10 +203,23 @@ export default function Overview({
               ? 'Még nincs kereted'
               : over
               ? `${over} keret felett vagy`
+              : risk
+              ? `${risk} keretet várhatóan túllépsz`
               : formatMonth(limitMonth)
           }
         />
       </dl>
+
+      {transfers.length > 0 && (
+        <section className="glass flex flex-wrap items-center gap-x-8 gap-y-1 rounded-panel py-3 pl-5 pr-3 sm:pl-6 xl:col-span-12">
+          <p className="min-w-0 flex-1 basis-60 text-[15px]">
+            <strong className="font-medium">Átvezetésnek tűnik:</strong>{' '}
+            <Amount value={transfers.reduce((sum, group) => sum + group.amount, 0)} />.
+            Lehet, hogy torzítja az összegeket.
+          </p>
+          <Button onClick={() => onOpen('atvezetesek')}>Átnézem</Button>
+        </section>
+      )}
 
       {recurring.length > 0 && (
         <section className="glass flex flex-wrap items-center gap-x-8 gap-y-2 rounded-panel p-5 sm:px-6 xl:col-span-12">

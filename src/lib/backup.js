@@ -116,6 +116,7 @@ export const parseBackup = (text) => {
           ['', 'in', 'out'].includes(rule.direction)
       ),
       ignored: listOf(saved.ignored, isText),
+      transfers: recordOf(saved.transfers, (answer) => ['own', 'not'].includes(answer)),
     },
   };
 };

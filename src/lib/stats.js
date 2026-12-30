@@ -77,7 +77,8 @@ export const limitStatus = (spent, limit) => {
   return spent >= limit * NEAR_LIMIT ? 'near' : 'ok';
 };
 
-export const limitProgress = (transactions, limits, month) => {
+// With a forecast of the same month, each limit also tells where it will end.
+export const limitProgress = (transactions, limits, month, forecast = null) => {
   const spent = new Map(
     groupExpenses(
       transactions.filter((tx) => monthOf(tx) === month),
@@ -86,12 +87,16 @@ export const limitProgress = (transactions, limits, month) => {
   );
   return Object.entries(limits).map(([category, limit]) => {
     const amount = spent.get(category) ?? 0;
+    const expected =
+      forecast?.month === month ? forecast.categories[category]?.total ?? 0 : null;
+    const status = limitStatus(amount, limit);
     return {
       category,
       limit,
       spent: amount,
       left: limit - amount,
-      status: limitStatus(amount, limit),
+      expected,
+      status: status !== 'over' && expected > limit ? 'risk' : status,
     };
   });
 };
