@@ -1,4 +1,4 @@
-import { lastDayOf, toDate, toDay } from './days.js';
+import { lastDayOf, localDate, toDate, toDay } from './days.js';
 import { monthOf } from './stats.js';
 
 const WINDOW = 90; // Days of spending that show what is usual.
@@ -9,11 +9,6 @@ const middle = (amounts) => {
   const sorted = [...amounts].sort((a, b) => a - b);
   return sorted[Math.floor((sorted.length - 1) / 2)];
 };
-
-const localDate = (now) =>
-  [now.getFullYear(), now.getMonth() + 1, now.getDate()]
-    .map((part) => String(part).padStart(2, '0'))
-    .join('-');
 
 // The payments of a recurring item that are still to come until the end of the month.
 const dueBills = (item, asOf, end) => {

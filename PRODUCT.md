@@ -43,6 +43,7 @@ This describes the current mechanism. The long-term claim depends on the open ba
 - Recurring payments: finds weekly, monthly, quarterly and yearly expenses from their dates and amounts, and shows the monthly cost, the next expected date, price changes, new and stopped ones. Judged at the last day of the data. The user can hide a payment that is not really recurring.
 - Own transfers: suggests groups that look like money moved between the user's own accounts, by equal amounts leaving and arriving within days, or by name. Nothing is left out until the user confirms; the answer also covers later imports.
 - Month-end forecast: what is spent, plus recurring bills still to come, plus usual everyday spending from the last 90 days. Only for the current month, counted from the last day of the data.
+- An unfinished last month is compared with the same days of the month before, and stays out of monthly averages.
 - Backup: all own data to an unencrypted json file and back; loading one replaces the current data after a confirmation. The filtered transaction list can be downloaded as xlsx.
 - "Összegek elrejtése" hides amounts for viewing around other people.
 - "Minden adat törlése" removes everything stored and returns to the demo.

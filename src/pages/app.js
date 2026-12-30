@@ -28,7 +28,7 @@ import { ImportError } from '../lib/importing';
 import { findRecurring, splitRecurring } from '../lib/recurring';
 import { forecastMonth } from '../lib/forecast';
 import { applyTransfers } from '../lib/transfers';
-import { applyEdits, counted, listMonths } from '../lib/stats';
+import { applyEdits, counted, listMonths, unfinishedMonth } from '../lib/stats';
 
 const VIEWS = [
   { id: 'attekintes', name: 'Áttekintés', icon: ChartBarIcon, period: true },
@@ -91,6 +91,7 @@ export default function App() {
     [active, budget?.ignored]
   );
   const forecast = useMemo(() => forecastMonth(active, recurring), [active, recurring]);
+  const unfinished = useMemo(() => unfinishedMonth(active), [active]);
   const months = useMemo(() => listMonths(kept), [kept]);
   const colorOf = useMemo(() => categoryColors(active), [active]);
   const categories = useMemo(
@@ -315,6 +316,7 @@ export default function App() {
               colorOf={colorOf}
               recurring={recurring.active}
               forecast={forecast}
+              unfinished={unfinished}
               transfers={transfers.open}
               onOpen={open}
             />
@@ -372,6 +374,7 @@ export default function App() {
               period={currentPeriod}
               limits={budget.limits}
               forecast={forecast}
+              unfinished={unfinished}
               categories={spending}
               colorOf={colorOf}
               onSet={store.setLimit}

@@ -501,3 +501,29 @@ test('the running demo adds this month and one transfer', () => {
   assert.equal(findTransfers(list).length, 1);
   assert.equal(findTransfers(full).length, 0);
 });
+
+test('an unfinished month is compared by the same days and left out of averages', () => {
+  const list = [
+    move('2026-10-10', -3000, 'A'),
+    move('2026-11-05', -1000, 'A'),
+    move('2026-11-15', -400, 'A'),
+    move('2026-11-28', -5600, 'A'),
+    move('2026-12-15', -1500, 'A'),
+  ];
+  const december = new Date(2026, 11, 16);
+  const unfinished = stats.unfinishedMonth(list, december);
+  assert.deepEqual(unfinished, { month: '2026-12', day: '15' });
+  const before = (month) =>
+    stats.totals(stats.monthBefore(list, month, unfinished)).expense;
+  assert.equal(before('2026-12'), 1400);
+  assert.equal(before('2026-11'), 3000);
+  const full = stats.fullMonths(list, stats.listMonths(list), unfinished);
+  assert.deepEqual([full.count, stats.totals(full.transactions).expense], [2, 10000]);
+
+  const upTo = (date) => stats.unfinishedMonth([move(date, -1, 'A')], december);
+  assert.equal(upTo('2026-12-31'), null);
+  assert.equal(upTo('2026-12-30').day, '30');
+  assert.equal(upTo('2026-11-28'), null); // A quiet end of a past month.
+  assert.equal(upTo('2026-11-15').day, '15'); // A statement that stops early.
+  assert.equal(stats.unfinishedMonth([], december), null);
+});

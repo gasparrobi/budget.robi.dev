@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react';
 import { formatMonth } from '../../lib/format';
-import { groupExpenses, limitProgress } from '../../lib/stats';
+import { fullMonths, groupExpenses, limitProgress } from '../../lib/stats';
 import Amount, { HideContext } from './Amount';
 import Forecast from './Forecast';
 import LimitLine from './LimitLine';
@@ -20,6 +20,7 @@ export default function Limits({
   period,
   limits,
   forecast,
+  unfinished,
   categories,
   colorOf,
   onSet,
@@ -33,7 +34,8 @@ export default function Limits({
   const items = month ? limitProgress(transactions, limits, month, forecast) : [];
   const free = categories.filter((name) => !(name in limits));
   const chosen = free.includes(category) ? category : free[0] ?? '';
-  const group = groupExpenses(transactions, 'category').find(
+  const full = fullMonths(transactions, months, unfinished);
+  const group = groupExpenses(full.transactions, 'category').find(
     (item) => item.name === chosen
   );
 
@@ -144,7 +146,7 @@ export default function Limits({
               </Field>
               {group && (
                 <p className="text-sm text-muted">
-                  Eddigi havi átlagod: <Amount value={group.amount / months.length} />
+                  Eddigi havi átlagod: <Amount value={group.amount / full.count} />
                 </p>
               )}
               <Button type="submit" variant="primary">

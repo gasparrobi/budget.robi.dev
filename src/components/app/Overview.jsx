@@ -8,23 +8,25 @@ import {
 } from '@heroicons/react/24/outline';
 import { DATA } from '../../lib/colors';
 import { formatMonth, formatPercent } from '../../lib/format';
-import { groupExpenses, limitProgress, monthOf, monthly, totals } from '../../lib/stats';
+import {
+  fullMonths,
+  groupExpenses,
+  limitProgress,
+  monthBefore,
+  monthOf,
+  monthly,
+  previousMonth,
+  totals,
+} from '../../lib/stats';
 import useRankMotion from '../../hooks/useRankMotion';
 import Amount, { BigAmount } from './Amount';
-import { monthlyChart } from './charts';
+import { SAME_DAYS, monthlyChart } from './charts';
 import { BalanceCard, SpendingCard, Tile } from './cards';
 import Delta from './Delta';
 import { monthlyCost, recurringNote } from './Recurring';
 import LimitLine from './LimitLine';
 import TimeChart from './TimeChart';
 import { Button, Empty, Panel, inputClass } from './ui';
-
-const previousMonth = (month) => {
-  const [year, number] = month.split('-').map(Number);
-  return number === 1
-    ? `${year - 1}-12`
-    : `${year}-${String(number - 1).padStart(2, '0')}`;
-};
 
 // Running total of expenses for each day, ending at the last day with data when asked.
 const dailyRunning = (transactions, month, stopAtLast) => {
@@ -57,6 +59,7 @@ export default function Overview({
   colorOf,
   recurring,
   forecast,
+  unfinished,
   transfers,
   onOpen,
 }) {
@@ -91,7 +94,13 @@ export default function Overview({
 
   const chart = useMemo(() => {
     if (!isMonth) {
-      return monthlyChart(monthly(transactions, months));
+      return monthlyChart(
+        monthly(transactions, months),
+        unfinished && {
+          month: unfinished.month,
+          before: totals(monthBefore(transactions, unfinished.month, unfinished)).expense,
+        }
+      );
     }
     const current = dailyRunning(
       transactions,
@@ -138,19 +147,20 @@ export default function Overview({
           text: 'az előző hónap azonos napjához képest',
         })),
     };
-  }, [isMonth, transactions, months, period]);
+  }, [isMonth, transactions, months, period, unfinished]);
 
-  const past = isMonth
-    ? totals(transactions.filter((tx) => monthOf(tx) === previousMonth(period)))
-    : null;
+  const past = isMonth ? totals(monthBefore(transactions, period, unfinished)) : null;
   const savings = goals.reduce((sum, goal) => sum + goal.saved, 0);
   const target = goals.reduce((sum, goal) => sum + goal.target, 0);
   const over = allLimits.filter((item) => item.status === 'over').length;
   const risk = allLimits.filter((item) => item.status === 'risk').length;
-  const average = (value) =>
+  const full = fullMonths(transactions, months, unfinished);
+  const fullSums = totals(full.transactions);
+  const average = (field) =>
+    full.count > 0 &&
     months.length > 1 && (
       <>
-        Havi átlag: <Amount value={value / months.length} />
+        Havi átlag: <Amount value={fullSums[field] / full.count} />
       </>
     );
 
@@ -167,7 +177,7 @@ export default function Overview({
             past ? (
               <Delta now={sums.income} before={past.income} goodWhenUp />
             ) : (
-              average(sums.income)
+              average('income')
             )
           }
         />
@@ -177,11 +187,7 @@ export default function Overview({
           label="Kiadás"
           value={sums.expense}
           note={
-            past ? (
-              <Delta now={sums.expense} before={past.expense} />
-            ) : (
-              average(sums.expense)
-            )
+            past ? <Delta now={sums.expense} before={past.expense} /> : average('expense')
           }
         />
         <Tile
@@ -249,7 +255,7 @@ export default function Overview({
             <Delta
               now={sums.expense}
               before={past.expense}
-              text="az előző hónaphoz képest"
+              text={unfinished?.month === period ? SAME_DAYS : 'az előző hónaphoz képest'}
             />
           ) : (
             'Teljes időszak'

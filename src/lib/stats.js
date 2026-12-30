@@ -1,3 +1,4 @@
+import { lastDayOf, localDate, toDay } from './days.js';
 import { ruleFinder } from './rules.js';
 
 const sum = (list) => list.reduce((total, tx) => total + tx.amount, 0);
@@ -40,6 +41,46 @@ export const listMonths = (transactions) => {
       year += 1;
     }
   }
+};
+
+// A quiet end of a month is normal, but more missing days mean a statement that stops early.
+const QUIET_DAYS = 5;
+
+// The last month when its data is not complete, with the last day that has data.
+export const unfinishedMonth = (transactions, today = new Date()) => {
+  if (!transactions.length) return null;
+  const last = transactions.reduce((max, tx) => (tx.date > max ? tx.date : max), '');
+  const month = last.slice(0, 7);
+  const missing = toDay(lastDayOf(month)) - toDay(last);
+  const running = month === localDate(today).slice(0, 7);
+  return missing > (running ? 0 : QUIET_DAYS) ? { month, day: last.slice(8) } : null;
+};
+
+export const previousMonth = (month) => {
+  const [year, number] = month.split('-').map(Number);
+  return number === 1
+    ? `${year - 1}-12`
+    : `${year}-${String(number - 1).padStart(2, '0')}`;
+};
+
+// What a month is compared with: the month before, or only its same days when the month is
+// not complete, because a part against a whole always looks like a fall.
+export const monthBefore = (transactions, month, unfinished) => {
+  const before = previousMonth(month);
+  return transactions.filter(
+    (tx) =>
+      monthOf(tx) === before &&
+      (unfinished?.month !== month || tx.date.slice(8) <= unfinished.day)
+  );
+};
+
+// The transactions and the number of months that a monthly average is made of.
+export const fullMonths = (transactions, months, unfinished) => {
+  const full = months.filter((month) => month !== unfinished?.month);
+  return {
+    count: full.length,
+    transactions: transactions.filter((tx) => monthOf(tx) !== unfinished?.month),
+  };
 };
 
 export const totals = (transactions) => {
