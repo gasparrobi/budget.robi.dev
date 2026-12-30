@@ -17,21 +17,30 @@ import Goals from '../components/app/Goals';
 import Imports from '../components/app/Imports';
 import Limits from '../components/app/Limits';
 import Overview from '../components/app/Overview';
+import Recurring from '../components/app/Recurring';
 import Transactions from '../components/app/Transactions';
 import { Button, inputClass } from '../components/app/ui';
 import useBudget from '../hooks/useBudget';
 import { categoryColors } from '../lib/colors';
 import { formatMonth } from '../lib/format';
 import { ImportError } from '../lib/importing';
+import { findRecurring, splitRecurring } from '../lib/recurring';
 import { applyEdits, counted, listMonths } from '../lib/stats';
 
 const VIEWS = [
   { id: 'attekintes', name: 'Áttekintés', icon: ChartBarIcon, period: true },
   { id: 'tranzakciok', name: 'Tranzakciók', icon: ArrowsRightLeftIcon, period: true },
+  {
+    id: 'ismetlodo',
+    name: 'Ismétlődő',
+    about: 'Előfizetések és számlák',
+    parent: 'tranzakciok',
+  },
   { id: 'keretek', name: 'Keretek', icon: ChartPieIcon, period: true },
   { id: 'celok', name: 'Célok', icon: FlagIcon, about: 'Megtakarítás' },
   { id: 'adatok', name: 'Adatok', icon: FolderIcon, about: 'Kivonatok' },
 ];
+const MENU = VIEWS.filter((view) => !view.parent);
 const HIDE_KEY = 'budget.hideAmounts';
 
 export default function App() {
@@ -68,6 +77,10 @@ export default function App() {
   );
   const active = useMemo(() => counted(all), [all]);
   const kept = useMemo(() => all.filter((tx) => !tx.removed), [all]);
+  const recurring = useMemo(
+    () => splitRecurring(findRecurring(active), budget?.ignored),
+    [active, budget?.ignored]
+  );
   const months = useMemo(() => listMonths(kept), [kept]);
   const colorOf = useMemo(() => categoryColors(active), [active]);
   const categories = useMemo(
@@ -125,24 +138,25 @@ export default function App() {
     }
   };
 
-  const place = VIEWS.indexOf(view);
+  const inMenu = view.parent ?? viewId;
+  const place = MENU.findIndex(({ id }) => id === inMenu);
   const nav = (className, itemClass, markClass, markMove) => (
     <nav aria-label="Nézetek" className={className}>
       <span
-        key={viewId}
+        key={inMenu}
         aria-hidden="true"
         className={clsx('absolute', marks && 'animate-fade', markClass)}
         style={{ transform: markMove }}
       />
-      {VIEWS.map(({ id, name, icon: Icon }) => (
+      {MENU.map(({ id, name, icon: Icon }) => (
         <a
           key={id}
           href={`#${id}`}
-          aria-current={id === viewId ? 'page' : undefined}
+          aria-current={id === viewId ? 'page' : id === inMenu ? 'true' : undefined}
           className={clsx(
             'relative transition-colors',
             itemClass,
-            id === viewId && '!text-white'
+            id === inMenu && '!text-white'
           )}
         >
           <Icon className="h-5 w-5 shrink-0" strokeWidth={1.4} aria-hidden="true" />
@@ -289,7 +303,36 @@ export default function App() {
               limits={budget.limits}
               goals={budget.goals}
               colorOf={colorOf}
+              recurring={recurring.active}
               onOpen={open}
+            />
+          )}
+          {budget && inMenu === 'tranzakciok' && (
+            <nav aria-label="Tranzakciók nézetei" className="mb-4 flex gap-2">
+              {[
+                ['tranzakciok', 'Lista'],
+                ['ismetlodo', 'Ismétlődő'],
+              ].map(([id, name]) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  aria-current={id === viewId ? 'page' : undefined}
+                  className={clsx(
+                    'inline-flex min-h-[44px] items-center rounded-full px-5 text-[15px] transition-colors',
+                    id === viewId ? 'bg-black text-white' : 'bg-white/50 hover:bg-white'
+                  )}
+                >
+                  {name}
+                </a>
+              ))}
+            </nav>
+          )}
+          {budget && viewId === 'ismetlodo' && (
+            <Recurring
+              {...recurring}
+              until={active.reduce((last, tx) => (tx.date > last ? tx.date : last), '')}
+              colorOf={colorOf}
+              onIgnore={store.ignorePayment}
             />
           )}
           {budget && viewId === 'tranzakciok' && (
@@ -326,8 +369,17 @@ export default function App() {
           )}
           {budget && viewId === 'adatok' && (
             <Imports
-              imports={budget.imports}
+              budget={budget}
               isDemo={isDemo}
+              hasSaved={store.hasSaved}
+              onRestore={(state) => {
+                store.restore(state);
+                setPeriod('all');
+                setMessage({
+                  text: `${state.transactions.length} tranzakciót töltöttünk vissza a mentésből.`,
+                });
+                open('attekintes');
+              }}
               busy={busy}
               onFile={importFile}
               onDrop={store.dropImport}

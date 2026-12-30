@@ -14,6 +14,9 @@ import {
   sortTransactions,
 } from '../src/lib/filtering.js';
 import { putRule, ruleFinder } from '../src/lib/rules.js';
+import { findRecurring } from '../src/lib/recurring.js';
+import { parseBackup, toBackup } from '../src/lib/backup.js';
+import { toSheet } from '../src/lib/exporting.js';
 import { demoState } from '../src/lib/demo.js';
 import { clear, emptyState, load, save } from '../src/lib/storage.js';
 
@@ -234,4 +237,144 @@ test('a rule with the same text and direction replaces the old one', () => {
   assert.deepEqual(second, [{ text: 'LIDL', direction: 'out', category: 'B' }]);
   assert.equal(putRule(second, { text: 'LIDL', direction: '', category: 'C' }).length, 2);
   assert.deepEqual(load(fakeStore({ 'budget.v1': '{"limits":{}}' })).rules, []);
+});
+
+const pay = (partner, amount, ...dates) =>
+  dates.map((date) => ({ date, partner, amount, direction: 'out', category: 'X' }));
+const until = pay('Vége', 1, '2026-06-30');
+
+test('finds fixed and changing monthly bills, with a price rise', () => {
+  const found = findRecurring([
+    ...pay('Stream', 3990, '2026-01-31', '2026-02-28', '2026-03-31', '2026-04-30'),
+    ...pay('STREAM', 4990, '2026-05-31', '2026-06-30'),
+    ...[21000, 34000, 25000, 30000, 28000, 24000].flatMap((amount, index) =>
+      pay('Áram', amount, `2026-0${index + 1}-12`)
+    ),
+    ...until,
+  ]);
+  assert.deepEqual(
+    found.map((item) => [item.partner, item.rhythm, item.fixed, item.stopped]),
+    [
+      ['Áram', 'month', false, false],
+      ['STREAM', 'month', true, false],
+    ]
+  );
+  assert.equal(found[0].perMonth, 27000);
+  assert.equal(found[0].change, null);
+  assert.deepEqual(found[1].change, { from: 3990, since: '2026-05-31' });
+  assert.equal(found[1].next, '2026-07-30');
+});
+
+test('tells stopped, new, quarterly and yearly payments apart', () => {
+  const found = findRecurring([
+    ...pay('Régi', 1000, '2026-01-10', '2026-02-10', '2026-03-10'),
+    ...pay('Új', 2000, '2026-04-05', '2026-05-05', '2026-06-05'),
+    ...pay('Negyedéves', 9000, '2025-12-15', '2026-03-15', '2026-06-15'),
+    ...pay('Éves', 12000, '2025-06-20', '2026-06-20'),
+    ...until,
+  ]);
+  const by = Object.fromEntries(found.map((item) => [item.partner, item]));
+  assert.equal(by['Régi'].stopped, true);
+  assert.deepEqual([by['Új'].isNew, by['Új'].stopped], [true, false]);
+  assert.deepEqual(
+    [by['Negyedéves'].rhythm, by['Negyedéves'].perMonth],
+    ['quarter', 3000]
+  );
+  assert.deepEqual([by['Éves'].rhythm, by['Éves'].perMonth], ['year', 1000]);
+});
+
+test('separates two subscriptions of one partner and ignores plain shopping', () => {
+  const months = ['01', '02', '03', '04', '05', '06'];
+  const found = findRecurring([
+    ...months.flatMap((m) => pay('Áruház', 1290, `2026-${m}-03`)),
+    ...months.flatMap((m) => pay('Áruház', 3990, `2026-${m}-17`)),
+    ...pay('Bolt', 4100, '2026-01-03', '2026-02-20', '2026-06-01'),
+    ...[
+      '2026-05-02',
+      '2026-05-09',
+      '2026-05-16',
+      '2026-05-23',
+      '2026-05-30',
+      '2026-06-06',
+    ].flatMap((date, index) => pay('Piac', 3000 + index * 700, date)),
+    ...until,
+  ]);
+  assert.deepEqual(
+    found.map((item) => [item.partner, item.amount]),
+    [
+      ['Áruház', 3990],
+      ['Áruház', 1290],
+    ]
+  );
+  assert.deepEqual(findRecurring([]), []);
+});
+
+test('demo data has exactly its five bills', () => {
+  const found = findRecurring(demoState(new Date(2026, 11, 29)).transactions);
+  assert.deepEqual(
+    found.map((item) => item.partner),
+    ['Albérlet', 'MVM', 'Közös költség', 'Internet', 'Biztosítás']
+  );
+  assert.equal(found[3].change.from, 5990);
+});
+
+test('a backup gives back the same data and refuses damaged files', () => {
+  const { state } = mergeImport(emptyState(), {
+    name: 'a.xlsx',
+    ...rowsToTransactions([row('2026-01-05', -500, 'Egyéb', 'Lidl')]),
+  });
+  const full = {
+    ...state,
+    edits: { [state.transactions[0].id]: { category: 'X', removed: true } },
+    limits: { X: 1000 },
+    goals: [{ id: 'g', name: 'Út', target: 10, saved: 0, deadline: null }],
+    rules: [{ text: 'lidl', direction: '', category: 'X' }],
+    ignored: ['lidl'],
+  };
+  assert.deepEqual(parseBackup(toBackup(full)).state, full);
+
+  const older = JSON.parse(toBackup(full));
+  delete older.state.rules;
+  delete older.state.ignored;
+  assert.deepEqual(parseBackup(JSON.stringify(older)).state.rules, []);
+
+  const broken = (change) => {
+    const file = JSON.parse(toBackup(full));
+    change(file);
+    return () => parseBackup(JSON.stringify(file));
+  };
+  assert.throws(() => parseBackup('nem json'), /nem a Budget/);
+  assert.throws(() => parseBackup('null'), /nem a Budget/);
+  assert.throws(
+    broken((file) => (file.version = 2)),
+    /másik változat/
+  );
+  [
+    (file) => (file.state = null),
+    (file) => (file.savedAt = 'x'),
+    (file) => (file.state.transactions[0].date = '2026-02-31'),
+    (file) => (file.state.transactions[0].amount = '500'),
+    (file) => (file.state.transactions[0].importIds = ['más']),
+    (file) => file.state.transactions.push(file.state.transactions[0]),
+    (file) => (file.state.edits = []),
+    (file) => (file.state.limits.X = null),
+    (file) => (file.state.goals[0].target = 0),
+    (file) => (file.state.rules[0].text = null),
+  ].forEach((change) => assert.throws(broken(change), /sérült/));
+});
+
+test('the Excel file has real dates, signed amounts and no formulas', async () => {
+  const xlsx = (await import('xlsx')).default;
+  const { transactions } = rowsToTransactions([
+    row('2026-01-05', -500, 'Egyéb', '=1+1'),
+    row('2026-01-06', 900, 'Egyéb', 'Bér'),
+  ]);
+  const book = xlsx.utils.book_new();
+  xlsx.utils.book_append_sheet(book, toSheet(xlsx, stats.applyEdits(transactions)), 'T');
+  const back = xlsx.read(xlsx.write(book, { type: 'buffer', bookType: 'xlsx' }), {
+    cellNF: true,
+  }).Sheets.T;
+  assert.equal(xlsx.SSF.format('yyyy-mm-dd', back.A2.v), '2026-01-05');
+  assert.deepEqual([back.E2.v, back.E3.v], [-500, 900]);
+  assert.deepEqual([back.B2.t, back.B2.v, back.B2.f], ['s', '=1+1', undefined]);
 });

@@ -11,6 +11,8 @@ export const emptyState = () => ({
   limits: {},
   goals: [],
   rules: [],
+  // Payments the user said are not recurring, by the key of src/lib/recurring.js.
+  ignored: [],
 });
 
 // Reads saved data. Data from the previous version of the site is converted;

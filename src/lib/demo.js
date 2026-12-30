@@ -59,7 +59,8 @@ export const demoState = (today = new Date()) => {
     add(5, 'in', offset === 1 ? 715000 : 528000, 'Munkabér', 'Minta Kft.');
     HOUSING.forEach(([partner, amount]) => add(3, 'out', amount, 'Lakás', partner));
     add(12, 'out', roundTo(between(21000, 34000), 10), 'Számlák, rezsi', 'MVM');
-    add(15, 'out', 6990, 'Számlák, rezsi', 'Internet');
+    // The price went up four months ago, so the recurring payments have a change to show.
+    add(15, 'out', offset > 4 ? 5990 : 6990, 'Számlák, rezsi', 'Internet');
     HABITS.forEach(([category, partners, count, min, max]) => {
       for (let i = 0; i < count; i += 1) {
         add(

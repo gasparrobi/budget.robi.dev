@@ -2,7 +2,7 @@
 // the text into the category. An empty direction means both income and expenses.
 
 export const cleanText = (text) => text.trim().replace(/\s+/g, ' ');
-const plain = (text) => cleanText(text).toLocaleLowerCase('hu');
+export const plain = (text) => cleanText(text).toLocaleLowerCase('hu');
 
 export const ruleKey = (rule) => `${rule.direction}|${plain(rule.text)}`;
 

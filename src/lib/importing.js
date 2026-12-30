@@ -76,6 +76,11 @@ export const removeImport = (state, id) => ({
 });
 
 export const readFile = async (file) => {
+  if (/\.json$/i.test(file.name)) {
+    throw new ImportError(
+      'Ez biztonsági mentésnek tűnik. Az Adatok oldalon, a „Mentés visszatöltése” gombbal töltheted vissza.'
+    );
+  }
   const xlsx = await import('xlsx');
   let rows;
   try {

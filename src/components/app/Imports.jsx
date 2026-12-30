@@ -2,9 +2,20 @@ import clsx from 'clsx';
 import { useState } from 'react';
 import { ArrowUpTrayIcon } from '@heroicons/react/24/outline';
 import { formatDate } from '../../lib/format';
+import Backup from './Backup';
 import { Button, ConfirmButton, Empty, Panel } from './ui';
 
-export default function Imports({ imports, isDemo, onFile, busy, onDrop, onDeleteAll }) {
+export default function Imports({
+  budget,
+  isDemo,
+  hasSaved,
+  onFile,
+  busy,
+  onDrop,
+  onRestore,
+  onDeleteAll,
+}) {
+  const { imports } = budget;
   const [over, setOver] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
@@ -87,41 +98,49 @@ export default function Imports({ imports, isDemo, onFile, busy, onDrop, onDelet
         )}
       </Panel>
 
-      <Panel title="Hol vannak az adataim?">
-        <p className="text-sm leading-relaxed">
-          A fájlt a böngésződ dolgozza fel, és az adatokat ezen az eszközön tárolja. A
-          tranzakcióid nem kerülnek szerverre. Aki használja ezt a böngészőprofilt,
-          láthatja őket.
-        </p>
-        {!isDemo && (
-          <div className="mt-6 border-t border-line pt-5">
-            {confirming ? (
-              <>
-                <p className="mb-3 text-sm">
-                  Minden kivonat, módosítás, szabály, keret és cél törlődik. Ezt nem lehet
-                  visszavonni.
-                </p>
-                <div className="flex gap-2">
-                  <Button
-                    variant="danger"
-                    onClick={() => {
-                      onDeleteAll();
-                      setConfirming(false);
-                    }}
-                  >
-                    Mindent törlök
-                  </Button>
-                  <Button autoFocus onClick={() => setConfirming(false)}>
-                    Mégse
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <Button onClick={() => setConfirming(true)}>Minden adat törlése</Button>
-            )}
-          </div>
-        )}
-      </Panel>
+      <div className="space-y-4">
+        <Backup
+          budget={budget}
+          isDemo={isDemo}
+          replaces={!isDemo || hasSaved}
+          onRestore={onRestore}
+        />
+        <Panel title="Hol vannak az adataim?">
+          <p className="text-sm leading-relaxed">
+            A fájlt a böngésződ dolgozza fel, és az adatokat ezen az eszközön tárolja. A
+            tranzakcióid nem kerülnek szerverre. Aki használja ezt a böngészőprofilt,
+            láthatja őket.
+          </p>
+          {!isDemo && (
+            <div className="mt-6 border-t border-line pt-5">
+              {confirming ? (
+                <>
+                  <p className="mb-3 text-sm">
+                    Minden kivonat, módosítás, szabály, keret és cél törlődik. Ezt nem
+                    lehet visszavonni.
+                  </p>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="danger"
+                      onClick={() => {
+                        onDeleteAll();
+                        setConfirming(false);
+                      }}
+                    >
+                      Mindent törlök
+                    </Button>
+                    <Button autoFocus onClick={() => setConfirming(false)}>
+                      Mégse
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <Button onClick={() => setConfirming(true)}>Minden adat törlése</Button>
+              )}
+            </div>
+          )}
+        </Panel>
+      </div>
     </div>
   );
 }

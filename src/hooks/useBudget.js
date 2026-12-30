@@ -57,6 +57,15 @@ export default function useBudget() {
 
   const setRules = (rules) => commit({ ...budget, rules });
 
+  const ignorePayment = (key, ignore) =>
+    commit({
+      ...budget,
+      ignored: [
+        ...budget.ignored.filter((item) => item !== key),
+        ...(ignore ? [key] : []),
+      ],
+    });
+
   // Puts back the corrections that these transactions had before a change, and the rules
   // when those changed.
   const undoEdits = ({ ids, before, rules = budget.rules }) => {
@@ -96,6 +105,11 @@ export default function useBudget() {
     leaveDemoAddress();
   };
 
+  const restore = (state) => {
+    setHasSaved(true);
+    commit(state, false);
+  };
+
   const deleteAll = () => {
     clear();
     setSaveFailed(false);
@@ -114,10 +128,12 @@ export default function useBudget() {
     editTransactions,
     undoEdits,
     setRules,
+    ignorePayment,
     setLimit,
     removeLimit,
     saveGoal,
     removeGoal,
+    restore,
     deleteAll,
   };
 }

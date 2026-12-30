@@ -10,10 +10,11 @@ import { DATA } from '../../lib/colors';
 import { formatMonth, formatPercent } from '../../lib/format';
 import { groupExpenses, limitProgress, monthOf, monthly, totals } from '../../lib/stats';
 import useRankMotion from '../../hooks/useRankMotion';
-import Amount from './Amount';
+import Amount, { BigAmount } from './Amount';
 import { monthlyChart } from './charts';
 import { BalanceCard, SpendingCard, Tile } from './cards';
 import Delta from './Delta';
+import { monthlyCost, recurringNote } from './Recurring';
 import LimitLine from './LimitLine';
 import TimeChart from './TimeChart';
 import { Button, Empty, Panel, inputClass } from './ui';
@@ -54,6 +55,7 @@ export default function Overview({
   limits,
   goals,
   colorOf,
+  recurring,
   onOpen,
 }) {
   const [partnerOrder, setPartnerOrder] = useState('amount');
@@ -202,6 +204,25 @@ export default function Overview({
           }
         />
       </dl>
+
+      {recurring.length > 0 && (
+        <section className="glass flex flex-wrap items-center gap-x-8 gap-y-2 rounded-panel p-5 sm:px-6 xl:col-span-12">
+          <h2 className="text-lg font-light text-muted">Ismétlődő fizetések</h2>
+          <p className="text-[21px] font-light tracking-[-0.01em] sm:text-[26px]">
+            <BigAmount value={monthlyCost(recurring)} />
+            <span className="text-base tracking-normal text-muted"> egy hónapra</span>
+          </p>
+          <p className="text-sm text-muted">{recurringNote(recurring)}</p>
+          <Button
+            variant="quiet"
+            className="-mr-4 ml-auto"
+            onClick={() => onOpen('ismetlodo')}
+          >
+            Megnézem
+            <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </section>
+      )}
 
       <SpendingCard
         groups={categories}

@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { useEffect, useMemo, useState } from 'react';
-import { XMarkIcon } from '@heroicons/react/24/outline';
+import { ArrowDownTrayIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { downloadSheet } from '../../lib/exporting';
 import { NO_FILTERS, filterTransactions, sortTransactions } from '../../lib/filtering';
 import { ruleFinder, putRule } from '../../lib/rules';
 import { applyEdits, counted, totals } from '../../lib/stats';
@@ -132,14 +133,32 @@ export default function Transactions({
         onSort={setSort}
       />
 
-      <Button
-        variant="quiet"
-        aria-expanded={showRules}
-        className="float-right -mr-3 -mt-3 !px-3"
-        onClick={() => setShowRules(!showRules)}
-      >
-        Partnerszabályok{rules.length > 0 && ` (${rules.length})`}
-      </Button>
+      <div className="float-right -mr-3 -mt-3 flex flex-col items-end sm:flex-row">
+        {list.length > 0 && (
+          <Button
+            variant="quiet"
+            className="!px-3"
+            onClick={() =>
+              downloadSheet(list).catch(() =>
+                setDone({
+                  text: 'Az exportálás nem sikerült. Próbáld meg még egyszer.',
+                })
+              )
+            }
+          >
+            <ArrowDownTrayIcon className="h-5 w-5" strokeWidth={1.4} aria-hidden="true" />
+            Excel fájl
+          </Button>
+        )}
+        <Button
+          variant="quiet"
+          aria-expanded={showRules}
+          className="!px-3"
+          onClick={() => setShowRules(!showRules)}
+        >
+          Partnerszabályok{rules.length > 0 && ` (${rules.length})`}
+        </Button>
+      </div>
       {showRules && (
         <div className="clear-right">
           <RulesPanel
@@ -243,15 +262,17 @@ export default function Transactions({
                     Azokat is áthelyezem
                   </Button>
                 )}
-                <Button
-                  variant="quiet"
-                  onClick={() => {
-                    onUndo(done);
-                    setDone(null);
-                  }}
-                >
-                  Visszavonás
-                </Button>
+                {done.ids && (
+                  <Button
+                    variant="quiet"
+                    onClick={() => {
+                      onUndo(done);
+                      setDone(null);
+                    }}
+                  >
+                    Visszavonás
+                  </Button>
+                )}
               </div>
               <Button
                 variant="quiet"
