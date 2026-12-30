@@ -44,6 +44,8 @@ This describes the current mechanism. The long-term claim depends on the open ba
 - Own transfers: suggests groups that look like money moved between the user's own accounts, by equal amounts leaving and arriving within days, or by name. Nothing is left out until the user confirms; the answer also covers later imports.
 - Month-end forecast: what is spent, plus recurring bills still to come, plus usual everyday spending from the last 90 days. Only for the current month, counted from the last day of the data.
 - An unfinished last month is compared with the same days of the month before, and stays out of monthly averages.
+- Categories can be renamed, merged, and given an icon and colour. A new name also covers later imports; limits, rules and corrections follow it, and merged limits add up.
+- A transaction can be split between categories. The first part is what the others leave over. Recurring payments and own transfers still see it as one payment.
 - Backup: all own data to an unencrypted json file and back; loading one replaces the current data after a confirmation. The filtered transaction list can be downloaded as xlsx.
 - "Összegek elrejtése" hides amounts for viewing around other people.
 - "Minden adat törlése" removes everything stored and returns to the demo.

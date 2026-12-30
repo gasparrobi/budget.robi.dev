@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { inputClass } from './ui';
 
 const NEW = '__new';
+const SPLIT = '__split';
 
 // Picks a category or names a new one. Without a value it shows the placeholder.
 export default function CategoryPicker({
@@ -10,6 +11,7 @@ export default function CategoryPicker({
   label,
   categories,
   onPick,
+  onSplit,
   className = '',
 }) {
   const [naming, setNaming] = useState(false);
@@ -40,9 +42,12 @@ export default function CategoryPicker({
       aria-label={label}
       className={`${inputClass} ${className}`}
       value={value ?? ''}
-      onChange={(event) =>
-        event.target.value === NEW ? setNaming(true) : onPick(event.target.value)
-      }
+      onChange={(event) => {
+        const { value: picked } = event.target;
+        if (picked === NEW) setNaming(true);
+        else if (picked === SPLIT) onSplit();
+        else onPick(picked);
+      }}
     >
       {placeholder && (
         <option value="" disabled>
@@ -55,6 +60,7 @@ export default function CategoryPicker({
         <option key={name}>{name}</option>
       ))}
       <option value={NEW}>Új kategória…</option>
+      {onSplit && <option value={SPLIT}>Felosztás több kategóriára…</option>}
     </select>
   );
 }

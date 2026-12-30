@@ -65,7 +65,7 @@ export const forecastMonth = (
   transactions.forEach((tx) => {
     if (tx.direction !== 'out') return;
     if (monthOf(tx) === month) at(tx.category).spent += tx.amount;
-    if (toDay(tx.date) >= start && !recurring.has(tx.id)) {
+    if (toDay(tx.date) >= start && !recurring.has(tx.parentId ?? tx.id)) {
       at(tx.category).usual.push(tx.amount);
     }
   });

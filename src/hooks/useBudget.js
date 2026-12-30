@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { demoState } from '../lib/demo';
+import { renameCategory } from '../lib/categories';
 import { mergeImport, readFile, removeImport } from '../lib/importing';
 import { ruleFinder } from '../lib/rules';
 import { clear, emptyState, load, save } from '../lib/storage';
@@ -77,6 +78,17 @@ export default function useBudget() {
     });
   };
 
+  // Returns what is needed to undo it.
+  const rename = (from, to) => {
+    const next = renameCategory(budget, from, to);
+    commit(next);
+    const { names, limits, styles, rules, edits } = budget;
+    return { names, limits, styles, rules, edits };
+  };
+
+  const setStyle = (category, style) =>
+    commit({ ...budget, styles: { ...budget.styles, [category]: style } });
+
   // Puts back the corrections that these transactions had before a change, and the rules
   // when those changed.
   const undoEdits = ({ ids, before, rules = budget.rules }) => {
@@ -141,6 +153,9 @@ export default function useBudget() {
     setRules,
     ignorePayment,
     answerTransfer,
+    rename,
+    undoRename: (before) => commit({ ...budget, ...before }),
+    setStyle,
     setLimit,
     removeLimit,
     saveGoal,

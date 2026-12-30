@@ -19,6 +19,10 @@ import { parseBackup, toBackup } from '../src/lib/backup.js';
 import { toSheet } from '../src/lib/exporting.js';
 import { applyTransfers, findTransfers } from '../src/lib/transfers.js';
 import { forecastMonth } from '../src/lib/forecast.js';
+import { renameCategory } from '../src/lib/categories.js';
+import { categoryColors, COLORS, OTHER, PALETTE } from '../src/lib/colors.js';
+import { expandSplits } from '../src/lib/splits.js';
+import { filterTransactions as filterList, matchingParts } from '../src/lib/filtering.js';
 import { demoState } from '../src/lib/demo.js';
 import { clear, emptyState, load, save } from '../src/lib/storage.js';
 
@@ -333,6 +337,8 @@ test('a backup gives back the same data and refuses damaged files', () => {
     rules: [{ text: 'lidl', direction: '', category: 'X' }],
     ignored: ['lidl'],
     transfers: { 'name|x': 'own' },
+    names: { Egyéb: 'X' },
+    styles: { X: { icon: 'cart', color: COLORS[4] } },
   };
   assert.deepEqual(parseBackup(toBackup(full)).state, full);
 
@@ -365,6 +371,8 @@ test('a backup gives back the same data and refuses damaged files', () => {
     (file) => (file.state.goals[0].target = 0),
     (file) => (file.state.rules[0].text = null),
     (file) => (file.state.transfers['name|x'] = 'igen'),
+    (file) => (file.state.styles.X.color = 'url(x)'),
+    (file) => (file.state.edits.a = { parts: [{ category: 'X' }] }),
   ].forEach((change) => assert.throws(broken(change), /sérült/));
 });
 
@@ -526,4 +534,99 @@ test('an unfinished month is compared by the same days and left out of averages'
   assert.equal(upTo('2026-11-28'), null); // A quiet end of a past month.
   assert.equal(upTo('2026-11-15').day, '15'); // A statement that stops early.
   assert.equal(stats.unfinishedMonth([], december), null);
+});
+
+test('a renamed category keeps its limit, rules, choices and later imports', () => {
+  const bank = [
+    move('2026-01-05', -100, 'A', 'Vendéglátás'),
+    move('2026-01-06', -200, 'B', 'Bolt'),
+    move('2026-01-07', -300, 'C', 'Bolt'),
+  ];
+  const start = {
+    ...emptyState(),
+    limits: { Vendéglátás: 1000, Bolt: 500 },
+    styles: { Vendéglátás: { icon: 'food' } },
+    rules: [{ text: 'b', direction: '', category: 'Vendéglátás' }],
+    edits: { [bank[2].id]: { category: 'Vendéglátás' } },
+  };
+  const names = (state, list = bank) =>
+    stats
+      .applyEdits(list, state.edits, state.rules, state.names)
+      .map((tx) => tx.category);
+
+  const once = renameCategory(start, 'Vendéglátás', 'Étterem');
+  assert.deepEqual(names(once), ['Étterem', 'Étterem', 'Étterem']);
+  assert.deepEqual(once.limits, { Bolt: 500, Étterem: 1000 });
+  assert.deepEqual(once.styles, { Étterem: { icon: 'food' } });
+  assert.deepEqual(names(once, [move('2026-02-01', -1, 'Z', 'Vendéglátás')]), [
+    'Étterem',
+  ]);
+  // A new name is not a move, so the "moved" filter leaves it out.
+  const [first] = stats.applyEdits(bank, {}, [], once.names);
+  assert.equal(filterList([first], { state: 'moved' }).length, 0);
+
+  const twice = renameCategory(once, 'Étterem', 'Kaja');
+  assert.deepEqual(names(twice), ['Kaja', 'Kaja', 'Kaja']);
+  const back = renameCategory(once, 'Étterem', 'Vendéglátás');
+  assert.deepEqual(names(back), names(start));
+
+  const merged = renameCategory(once, 'Bolt', 'Étterem');
+  assert.deepEqual(merged.limits, { Étterem: 1500 });
+  assert.deepEqual(names({ ...merged, rules: [], edits: {} }), Array(3).fill('Étterem'));
+  // The old name can be used again for something else.
+  const again = { ...once, edits: { [bank[0].id]: { category: 'Vendéglátás' } } };
+  assert.equal(names(again)[0], 'Vendéglátás');
+  assert.equal(names(renameCategory(again, 'Vendéglátás', 'Új'))[0], 'Új');
+});
+
+test('a chosen colour stays with its category, and others give way', () => {
+  const list = ['A', 'B', 'C', 'D', 'E'].map((name, index) =>
+    move('2026-01-05', -1000 + index * 100, name, name)
+  );
+  const plain = categoryColors(list);
+  assert.deepEqual(['A', 'B', 'C', 'D', 'E'].map(plain), [...PALETTE, OTHER]);
+  const own = categoryColors(list, { E: { color: PALETTE[0] }, B: { color: COLORS[5] } });
+  assert.deepEqual(['A', 'B', 'C', 'D', 'E'].map(own), [
+    PALETTE[1],
+    COLORS[5],
+    PALETTE[2],
+    PALETTE[3],
+    PALETTE[0],
+  ]);
+});
+
+test('a split transaction counts by its parts but stays one payment', () => {
+  const bank = [move('2026-01-05', -10000, 'Tesco', 'Bolt')];
+  const { id } = bank[0];
+  const parts = [
+    { category: 'Étel', amount: 7000 },
+    { category: 'Háztartás', amount: 3000 },
+  ];
+  const [tx] = stats.applyEdits(bank, { [id]: { parts } });
+  assert.deepEqual([tx.category, tx.amount, tx.bankCategory], ['Étel', 10000, 'Bolt']);
+  const all = expandSplits([tx]);
+  assert.equal(stats.totals(all).expense, 10000);
+  assert.deepEqual(
+    stats.groupExpenses(all, 'category').map((group) => [group.name, group.amount]),
+    [
+      ['Étel', 7000],
+      ['Háztartás', 3000],
+    ]
+  );
+  assert.equal(stats.groupExpenses(all, 'partner')[0].count, 1);
+
+  const filters = { categories: ['Háztartás'] };
+  const found = filterList([tx], filters);
+  assert.equal(found.length, 1);
+  assert.equal(stats.totals(matchingParts(found, filters)).expense, 3000);
+  assert.equal(filterList([tx], { query: 'háztartás' }).length, 1);
+
+  // Parts that do not add up are ignored, never counted wrongly.
+  const wrong = { [id]: { parts: [parts[0], { ...parts[1], amount: 1 }] } };
+  assert.equal(stats.applyEdits(bank, wrong)[0].parts, undefined);
+  // Merging both categories makes it a plain transaction again.
+  const state = { ...emptyState(), edits: { [id]: { parts } } };
+  const merged = renameCategory(state, 'Háztartás', 'Étel');
+  const [one] = stats.applyEdits(bank, merged.edits, [], merged.names);
+  assert.deepEqual([one.category, one.parts], ['Étel', undefined]);
 });

@@ -1,22 +1,34 @@
+import { renamed } from './categories.js';
 import { lastDayOf, localDate, toDay } from './days.js';
 import { ruleFinder } from './rules.js';
+import { largestPart, validParts } from './splits.js';
 
 const sum = (list) => list.reduce((total, tx) => total + tx.amount, 0);
 
 // Applies the user's corrections. An excluded transaction stays in the list without
 // counting; a removed one is gone from the app until it is restored. The bank's row is kept,
 // so a later import of the same transaction does not bring it back. A category comes from
-// the user's own choice first, then from a partner rule, then from the bank.
-export const applyEdits = (transactions, edits = {}, rules = []) => {
+// the user's own choice first, then from a partner rule, then from the bank, under the name
+// the user gave it. A split transaction stands under its largest part.
+export const applyEdits = (transactions, edits = {}, rules = [], names = {}) => {
   const findRule = ruleFinder(rules);
-  return transactions.map((tx) => ({
-    ...tx,
-    bankCategory: tx.bankCategory ?? tx.category,
-    category:
-      edits[tx.id]?.category ?? findRule(tx)?.category ?? tx.bankCategory ?? tx.category,
-    excluded: edits[tx.id]?.excluded ?? false,
-    removed: edits[tx.id]?.removed ?? false,
-  }));
+  return transactions.map((tx) => {
+    const edit = edits[tx.id];
+    const bankCategory = tx.bankCategory ?? tx.category;
+    const startCategory = tx.startCategory ?? renamed(names, bankCategory);
+    const category = edit?.category ?? findRule(tx)?.category ?? startCategory;
+    const parts = validParts(edit?.parts, tx.amount) ? edit.parts : undefined;
+    return {
+      ...tx,
+      bankCategory,
+      startCategory,
+      category: parts ? largestPart(parts).category : category,
+      // After a merge a single part can remain, and that is a plain transaction again.
+      parts: parts?.length > 1 ? parts : undefined,
+      excluded: edit?.excluded ?? false,
+      removed: edit?.removed ?? false,
+    };
+  });
 };
 
 export const counted = (transactions) =>
@@ -103,7 +115,8 @@ export const groupExpenses = (transactions, field) => {
   expenses.forEach((tx) => {
     const group = groups.get(tx[field]) ?? { name: tx[field], amount: 0, count: 0 };
     group.amount += tx.amount;
-    group.count += 1;
+    // The parts of one purchase are still one visit to the partner.
+    if (field === 'category' || !tx.part) group.count += 1;
     groups.set(tx[field], group);
   });
   return [...groups.values()]

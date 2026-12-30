@@ -136,8 +136,9 @@ From 1024px the app is one screen with a 20px margin, a sidebar and a 12-column 
 - **Trend chart:** a smooth thin line over a lavender fill, without gridlines. The large amount above it is the value at the chosen point (hover, touch or arrow keys). A table holds every value.
 - **Limit line:** an 8px bar in the category's colour. The dark mark at 80% of the width is the limit; anything past it is `danger`.
 - **Disc:** a 44px pale circle for icons, initials and icon buttons.
+- **Category colours:** the four chart colours are given automatically. A user can choose those or four more (`COLORS` in `src/lib/colors.js`). All eight were checked together for colour-blind readers, so change them as a set.
 - **Forecast on a limit:** the expected end of the month is the same colour at 30% behind the bar, with the amount written below. Forecast amounts carry "~" and are rounded to hundreds.
-- **Transaction table:** sortable columns; on phones the date and category move under the partner. A selected row is tinted `indigo` at 10%. The black selection bar holds the bulk actions; on phones it covers the menu while something is selected. Every change shows a message with "Visszavonás". Partner rules open in a lighter panel above the table and say how many transactions a new rule would move. "Lista / Ismétlődő / Átvezetések" pills switch between the table, the recurring payments and the own transfers, because the menu holds five items at most.
+- **Transaction table:** sortable columns; on phones the date and category move under the partner. A selected row is tinted `indigo` at 10%. The black selection bar holds the bulk actions; on phones it covers the menu while something is selected. Every change shows a message with "Visszavonás". Partner rules open in a lighter panel above the table and say how many transactions a new rule would move. "Lista / Ismétlődő / Átvezetések / Kategóriák" pills switch between the table, the recurring payments, the own transfers and the categories, because the menu holds five items at most.
 - **Hidden amounts:** the eye button replaces every amount with "••• Ft" in the page itself.
 
 ## Motion

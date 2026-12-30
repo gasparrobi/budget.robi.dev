@@ -15,6 +15,9 @@ export const emptyState = () => ({
   ignored: [],
   // Answers about own transfers, 'own' or 'not', by the key of src/lib/transfers.js.
   transfers: {},
+  // New names for the bank's categories, and the icon and colour chosen for a category.
+  names: {},
+  styles: {},
 });
 
 // Reads saved data. Data from the previous version of the site is converted;

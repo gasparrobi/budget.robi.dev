@@ -1,3 +1,4 @@
+import { expandSplits } from './splits.js';
 import { monthOf } from './stats.js';
 
 export const NO_FILTERS = {
@@ -18,7 +19,9 @@ const STATES = {
   '': (tx) => !tx.removed,
   counted: (tx) => !tx.removed && !tx.excluded,
   excluded: (tx) => !tx.removed && tx.excluded,
-  moved: (tx) => !tx.removed && tx.category !== tx.bankCategory,
+  moved: (tx) =>
+    !tx.removed &&
+    (Boolean(tx.parts) || tx.category !== (tx.startCategory ?? tx.bankCategory)),
   removed: (tx) => tx.removed,
 };
 
@@ -30,12 +33,13 @@ export const filterTransactions = (transactions, filters, period = 'all') => {
   };
   const words = lower(query).split(/\s+/).filter(Boolean);
   return transactions.filter((tx) => {
-    const text = lower(`${tx.partner} ${tx.category}`);
+    const own = (tx.parts ?? [tx]).map((part) => part.category);
+    const text = lower(`${tx.partner} ${own.join(' ')}`);
     return (
       STATES[state](tx) &&
       (period === 'all' || monthOf(tx) === period) &&
       (!direction || tx.direction === direction) &&
-      (!categories.length || categories.includes(tx.category)) &&
+      (!categories.length || own.some((name) => categories.includes(name))) &&
       (!from || tx.date >= from) &&
       (!to || tx.date <= to) &&
       (min === null || tx.amount >= min) &&
@@ -44,6 +48,13 @@ export const filterTransactions = (transactions, filters, period = 'all') => {
     );
   });
 };
+
+// What counts towards the sums of a filtered list: of a split transaction, only the parts
+// in the chosen categories.
+export const matchingParts = (transactions, { categories }) =>
+  expandSplits(transactions).filter(
+    (tx) => !categories.length || categories.includes(tx.category)
+  );
 
 const COMPARE = {
   date: (a, b) => a.date.localeCompare(b.date),

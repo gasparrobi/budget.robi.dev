@@ -1,3 +1,5 @@
+import { ICON_NAMES } from './categories.js';
+import { COLORS } from './colors.js';
 import { ImportError } from './importing.js';
 import { emptyState } from './storage.js';
 
@@ -31,6 +33,13 @@ const recordOf = (record, valid) => {
   return record;
 };
 const maybe = (valid) => (value) => value === undefined || valid(value);
+const isParts = (parts) =>
+  Array.isArray(parts) &&
+  parts.every((part) => isObject(part) && isText(part.category) && isAmount(part.amount));
+const isStyle = (style) =>
+  isObject(style) &&
+  maybe((icon) => ICON_NAMES.includes(icon))(style.icon) &&
+  maybe((color) => COLORS.includes(color))(style.color);
 const isFlag = maybe((value) => typeof value === 'boolean');
 
 // Reads a backup. Everything is checked before anything is replaced, because one bad value
@@ -92,6 +101,7 @@ export const parseBackup = (text) => {
         (edit) =>
           isObject(edit) &&
           maybe(isText)(edit.category) &&
+          maybe(isParts)(edit.parts) &&
           isFlag(edit.excluded) &&
           isFlag(edit.removed)
       ),
@@ -117,6 +127,8 @@ export const parseBackup = (text) => {
       ),
       ignored: listOf(saved.ignored, isText),
       transfers: recordOf(saved.transfers, (answer) => ['own', 'not'].includes(answer)),
+      names: recordOf(saved.names, isText),
+      styles: recordOf(saved.styles, isStyle),
     },
   };
 };

@@ -2,7 +2,12 @@ import clsx from 'clsx';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDownTrayIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { downloadSheet } from '../../lib/exporting';
-import { NO_FILTERS, filterTransactions, sortTransactions } from '../../lib/filtering';
+import {
+  NO_FILTERS,
+  filterTransactions,
+  matchingParts,
+  sortTransactions,
+} from '../../lib/filtering';
 import { ruleFinder, putRule } from '../../lib/rules';
 import { applyEdits, counted, totals } from '../../lib/stats';
 import Amount from './Amount';
@@ -34,7 +39,9 @@ const Sums = ({ transactions }) => {
 };
 
 const doneText = (change, count) => {
+  if (change.parts) return `A tranzakció ${change.parts.length} részre osztva.`;
   if (change.category) return `${count} tranzakció ide került: ${change.category}.`;
+  if ('parts' in change) return 'A felosztás törölve.';
   if (change.removed) {
     return `${count} tranzakció törölve. A „Törölt” állapotnál később is visszaállíthatod.`;
   }
@@ -75,7 +82,9 @@ export default function Transactions({
     setPicked(NONE);
   }, [filters, period]);
 
-  const apply = (items, change, offer = null) => {
+  const apply = (items, wanted, offer = null) => {
+    // One category for the whole transaction takes the place of its parts.
+    const change = wanted.category ? { ...wanted, parts: undefined } : wanted;
     const ids = items.map((tx) => tx.id);
     const before = Object.fromEntries(ids.map((id) => [id, edits[id]]));
     onEdit(ids, change);
@@ -91,6 +100,7 @@ export default function Transactions({
       (item) =>
         item.id !== tx.id &&
         !item.removed &&
+        !item.parts &&
         item.partner === tx.partner &&
         item.direction === tx.direction &&
         item.category !== category
@@ -139,7 +149,7 @@ export default function Transactions({
             variant="quiet"
             className="!px-3"
             onClick={() =>
-              downloadSheet(list).catch(() =>
+              downloadSheet(matchingParts(list, filters)).catch(() =>
                 setDone({
                   text: 'Az exportálás nem sikerült. Próbáld meg még egyszer.',
                 })
@@ -172,7 +182,7 @@ export default function Transactions({
       )}
       <p className="mb-1 flex flex-wrap gap-x-5 text-sm tabular-nums text-muted">
         <span className="text-ink">{list.length} tranzakció</span>
-        <Sums transactions={inTrash ? list : counted(list)} />
+        <Sums transactions={matchingParts(inTrash ? list : counted(list), filters)} />
       </p>
 
       {list.length ? (
@@ -294,7 +304,7 @@ export default function Transactions({
             <p className="mr-auto flex min-w-0 flex-wrap gap-x-4 py-1 text-[15px] tabular-nums">
               {chosen.length} kijelölve
               <span className="flex flex-wrap gap-x-4 text-white/75">
-                <Sums transactions={chosen} />
+                <Sums transactions={matchingParts(chosen, filters)} />
               </span>
             </p>
             <button

@@ -8,13 +8,28 @@ export const OTHER = '#9298a3';
 export const DATA = PALETTE[0];
 export const INK = '#08080c';
 
-// The four largest categories of the whole data set get a colour. Using all
-// data, not the current filter, keeps a category's colour the same in every view.
-export const categoryColors = (transactions) => {
+// The colours a user can choose from. The palette comes first, so it stays recognisable.
+export const COLORS = [...PALETTE, '#a57c13', '#007a55', '#881d83', '#b7291b'];
+
+// The four largest categories of the whole data set get a colour, and so does every one the
+// user chose a colour for. Using all data, not the current filter, keeps a category's colour
+// the same in every view. A category gives up its own colour only when the user gave that
+// to another one.
+export const categoryColors = (transactions, styles = {}) => {
   const colors = new Map(
-    groupExpenses(transactions, 'category')
-      .slice(0, PALETTE.length)
-      .map((group, index) => [group.name, PALETTE[index]])
+    Object.entries(styles).flatMap(([name, { color }]) => (color ? [[name, color]] : []))
   );
+  const taken = new Set(colors.values());
+  const waiting = [];
+  groupExpenses(transactions, 'category')
+    .slice(0, PALETTE.length)
+    .forEach(({ name }, index) => {
+      if (colors.has(name)) return;
+      if (taken.has(PALETTE[index])) waiting.push(name);
+      else colors.set(name, PALETTE[index]);
+    });
+  const used = new Set(colors.values());
+  const free = PALETTE.filter((color) => !used.has(color));
+  waiting.slice(0, free.length).forEach((name, index) => colors.set(name, free[index]));
   return (category) => colors.get(category) ?? OTHER;
 };
