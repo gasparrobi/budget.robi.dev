@@ -1,4 +1,3 @@
-import clsx from 'clsx';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownLeftIcon,
@@ -6,6 +5,7 @@ import {
   ChevronLeftIcon,
   EllipsisVerticalIcon,
 } from '@heroicons/react/24/outline';
+import { ArriveContext } from '../../hooks/useArrival';
 import { categoryColors } from '../../lib/colors';
 import { demoState } from '../../lib/demo';
 import { formatMonth } from '../../lib/format';
@@ -23,27 +23,30 @@ import TimeChart from '../app/TimeChart';
 import { BalanceCard, Recent, SpendingCard, Tile } from '../app/cards';
 import { monthlyChart } from '../app/charts';
 
-const Phone = ({ title, children, className }) => (
-  <div
-    inert=""
-    className={clsx(
-      'screen h-[800px] w-[clamp(330px,calc(100vw-56px),372px)] shrink-0 snap-center overflow-hidden rounded-[54px] border-[3px] border-white/70 px-5 pt-7 xl:w-auto xl:min-w-0 xl:flex-1',
-      className
-    )}
-  >
-    {title && (
-      <div className="mb-5 flex items-center justify-between">
-        <span className="disc">
-          <ChevronLeftIcon className="h-4 w-4" />
-        </span>
-        <span className="text-lg">{title}</span>
-        <span className="disc">
-          <EllipsisVerticalIcon className="h-5 w-5" />
-        </span>
-      </div>
-    )}
-    <div className="space-y-4">{children}</div>
-  </div>
+// Side by side, the screens start one after the other. On phones each starts when it is
+// swiped into view.
+const wait = (place) => (window.innerWidth < 768 ? 100 : place * 150);
+
+const Phone = ({ title, wait, children }) => (
+  <ArriveContext.Provider value={wait}>
+    <div
+      inert=""
+      className="screen h-[800px] w-[clamp(330px,calc(100vw-56px),372px)] shrink-0 snap-center overflow-hidden rounded-[54px] border-[3px] border-white/70 px-5 pt-7 xl:w-auto xl:min-w-0 xl:flex-1"
+    >
+      {title && (
+        <div className="mb-5 flex items-center justify-between">
+          <span className="disc">
+            <ChevronLeftIcon className="h-4 w-4" />
+          </span>
+          <span className="text-lg">{title}</span>
+          <span className="disc">
+            <EllipsisVerticalIcon className="h-5 w-5" />
+          </span>
+        </div>
+      )}
+      <div className="space-y-4">{children}</div>
+    </div>
+  </ArriveContext.Provider>
 );
 
 // Three phone screens made of the app's own cards and its own demo data, so nothing here
@@ -81,7 +84,7 @@ export default function Previews() {
       >
         {data && (
           <>
-            <Phone>
+            <Phone wait={wait(1)}>
               <p className="text-[34px] leading-[1.15] tracking-[-0.02em]">
                 Áttekintés
                 <span className="block font-extralight text-soft">
@@ -112,7 +115,7 @@ export default function Previews() {
                 <Recent transactions={data.recent} colorOf={data.colorOf} />
               </div>
             </Phone>
-            <Phone title="Kiadások">
+            <Phone title="Kiadások" wait={wait(2)}>
               <SpendingCard
                 plain
                 groups={data.groups}
@@ -130,7 +133,7 @@ export default function Previews() {
                 <TimeChart {...data.chart} height={190} />
               </div>
             </Phone>
-            <Phone title="Havi keretek">
+            <Phone title="Havi keretek" wait={wait(3)}>
               {data.limits.map((item) => (
                 <div key={item.category} className="glass rounded-panel p-5">
                   <LimitLine item={item} color={data.colorOf(item.category)} />

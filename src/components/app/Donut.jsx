@@ -1,4 +1,6 @@
+import clsx from 'clsx';
 import { useId } from 'react';
+import useArcs from '../../hooks/useArcs';
 import { formatPercent } from '../../lib/format';
 import { OTHER, PALETTE } from '../../lib/colors';
 
@@ -17,8 +19,19 @@ const at = (radius, turn) => {
 export default function Donut({ parts, className, edgeClass }) {
   const hatch = useId().replace(/:/g, '');
   let turn = 0.5 - (parts[0]?.share ?? 0) / 2;
+  const goal = parts.map(({ name, share }, index) => {
+    const from = turn;
+    turn += share;
+    return {
+      name,
+      from,
+      to: from + Math.min(share, 0.9999),
+      outer: index % 2 ? OUTER + 10 : OUTER,
+    };
+  });
+  const [svg, arcs, opening] = useArcs(goal);
   return (
-    <svg viewBox="-160 -160 320 320" className={className} aria-hidden="true">
+    <svg ref={svg} viewBox="-160 -160 320 320" className={className} aria-hidden="true">
       <defs>
         <pattern
           id={hatch}
@@ -31,10 +44,8 @@ export default function Donut({ parts, className, edgeClass }) {
         </pattern>
       </defs>
       {parts.map((part, index) => {
-        const from = turn;
-        const to = turn + Math.min(part.share, 0.9999);
-        turn = to;
-        const outer = index % 2 ? OUTER + 10 : OUTER;
+        const { from, to, outer } = arcs[index];
+        if (to - from < 0.002) return null;
         const wide = to - from > 0.5 ? 1 : 0;
         const d = `M${at(outer, from)}A${outer},${outer} 0 ${wide} 1 ${at(
           outer,
@@ -51,12 +62,16 @@ export default function Donut({ parts, className, edgeClass }) {
               strokeLinejoin="round"
             />
             {index === 0 && <path d={d} fill={`url(#${hatch})`} />}
-            {part.share >= 0.07 && (
+            {to - from >= 0.07 && (
               <text
                 x={x}
                 y={Number(y) + 5}
                 textAnchor="middle"
-                className={Number(x) > -5 ? edgeClass : undefined}
+                className={clsx(
+                  'transition-opacity duration-200',
+                  opening && 'opacity-0',
+                  Number(x) > -5 && edgeClass
+                )}
                 fontSize="15"
                 fill={LIGHT.includes(part.color) ? '#08080c' : '#fff'}
               >

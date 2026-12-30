@@ -10,6 +10,7 @@ export const emptyState = () => ({
   edits: {},
   limits: {},
   goals: [],
+  rules: [],
 });
 
 // Reads saved data. Data from the previous version of the site is converted;

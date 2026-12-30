@@ -37,7 +37,9 @@ This describes the current mechanism. The long-term claim depends on the open ba
 - Two pages: the landing page at `/` and the app at `/app`. The app opens on demo data until the user imports something; `/app?demo` always shows the demo and never changes saved data.
 - Several OTP xlsx imports. Only the first sheet is read. Overlapping transactions count once, and each import can be removed.
 - Income, expense and balance for the whole period or one month; monthly trend; running spend within a month against the previous one; spending by category; top partners by amount or count.
-- Monthly limits per category, savings goals with the monthly amount needed, recategorizing, and excluding transactions from totals.
+- Monthly limits per category, savings goals with the monthly amount needed.
+- A transaction table with search, filters (direction, categories, state, dates, amounts), sorting and multiple selection. One or many transactions can be recategorized, excluded from totals, or deleted. Each change can be undone, and deleted transactions can be restored later; their bank rows stay in the browser until the import or all data is deleted.
+- Partner rules: every transaction whose partner contains a text goes into a category, for existing and later imports. The user's own choice for a transaction wins over a rule, and the longest matching text wins between rules.
 - "Összegek elrejtése" hides amounts for viewing around other people.
 - "Minden adat törlése" removes everything stored and returns to the demo.
 - The parser depends on these OTP column names: `Tranzakció dátuma`, `Bejövő/Kimenő`, `Összeg`, `Költési kategória`, `Partner neve`.

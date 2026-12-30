@@ -42,6 +42,7 @@ export default function App() {
   const [hidden, setHidden] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
+  const [marks, setMarks] = useState(false);
 
   // The address keeps the open view, so reload and the back button work.
   useEffect(() => {
@@ -52,21 +53,29 @@ export default function App() {
     };
     read();
     setHidden(window.localStorage.getItem(HIDE_KEY) === '1');
-    window.addEventListener('hashchange', read);
-    return () => window.removeEventListener('hashchange', read);
+    // The mark in the menu fades in at the opened view, but not on the first load.
+    const change = () => {
+      setMarks(true);
+      read();
+    };
+    window.addEventListener('hashchange', change);
+    return () => window.removeEventListener('hashchange', change);
   }, []);
 
   const all = useMemo(
-    () => (budget ? applyEdits(budget.transactions, budget.edits) : []),
+    () => (budget ? applyEdits(budget.transactions, budget.edits, budget.rules) : []),
     [budget]
   );
   const active = useMemo(() => counted(all), [all]);
-  const months = useMemo(() => listMonths(all), [all]);
+  const kept = useMemo(() => all.filter((tx) => !tx.removed), [all]);
+  const months = useMemo(() => listMonths(kept), [kept]);
   const colorOf = useMemo(() => categoryColors(active), [active]);
   const categories = useMemo(
     () =>
-      [...new Set(all.map((tx) => tx.category))].sort((a, b) => a.localeCompare(b, 'hu')),
-    [all]
+      [...new Set(kept.map((tx) => tx.category))].sort((a, b) =>
+        a.localeCompare(b, 'hu')
+      ),
+    [kept]
   );
   const spending = useMemo(
     () =>
@@ -95,12 +104,12 @@ export default function App() {
     setBusy(true);
     setMessage(null);
     try {
-      const { added, skipped } = await store.importFile(file);
+      const { added, skipped, sorted } = await store.importFile(file);
       setPeriod('all');
       setMessage({
         text: `${added} új tranzakció bekerült.${
           skipped ? ` ${skipped} már megvolt, ezeket nem számoltuk újra.` : ''
-        }`,
+        }${sorted ? ` ${sorted} tranzakciót a szabályaid soroltak be.` : ''}`,
       });
       open('attekintes');
     } catch (error) {
@@ -116,14 +125,25 @@ export default function App() {
     }
   };
 
-  const nav = (className, itemClass, currentClass) => (
+  const place = VIEWS.indexOf(view);
+  const nav = (className, itemClass, markClass, markMove) => (
     <nav aria-label="Nézetek" className={className}>
+      <span
+        key={viewId}
+        aria-hidden="true"
+        className={clsx('absolute', marks && 'animate-fade', markClass)}
+        style={{ transform: markMove }}
+      />
       {VIEWS.map(({ id, name, icon: Icon }) => (
         <a
           key={id}
           href={`#${id}`}
           aria-current={id === viewId ? 'page' : undefined}
-          className={clsx(itemClass, id === viewId && currentClass)}
+          className={clsx(
+            'relative transition-colors',
+            itemClass,
+            id === viewId && '!text-white'
+          )}
         >
           <Icon className="h-5 w-5 shrink-0" strokeWidth={1.4} aria-hidden="true" />
           {name}
@@ -149,9 +169,10 @@ export default function App() {
             Budget
           </Link>
           {nav(
-            'flex flex-col gap-1.5',
-            'flex min-h-[46px] items-center gap-3 rounded-full px-4 text-muted transition-colors hover:bg-white/50 hover:text-ink',
-            '!bg-black !text-white'
+            'relative grid auto-rows-fr gap-1.5',
+            'flex min-h-[46px] items-center gap-3 rounded-full px-4 text-muted hover:text-ink',
+            'inset-x-0 top-0 h-[calc((100%-24px)/5)] rounded-full bg-black',
+            `translateY(calc(${place} * (100% + 6px)))`
           )}
         </aside>
 
@@ -277,7 +298,11 @@ export default function App() {
               period={currentPeriod}
               categories={categories}
               colorOf={colorOf}
+              edits={budget.edits}
               onEdit={store.editTransactions}
+              rules={budget.rules}
+              onRules={store.setRules}
+              onUndo={store.undoEdits}
             />
           )}
           {budget && viewId === 'keretek' && (
@@ -314,7 +339,8 @@ export default function App() {
         {nav(
           'fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md rounded-[30px] bg-black p-1.5 lg:hidden',
           'flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[24px] text-[11px] text-white/75 focus-visible:outline-white',
-          'bg-white/[0.16] !text-white'
+          'bottom-1.5 left-1.5 top-1.5 w-[calc((100%-12px)/5)] rounded-[24px] bg-white/[0.16]',
+          `translateX(${place * 100}%)`
         )}
       </div>
     </HideContext.Provider>

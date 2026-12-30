@@ -73,6 +73,7 @@ export default function Overview({
         .slice(0, 6),
     [visible, partnerOrder]
   );
+  const partnerList = useRankMotion(partners);
   const allLimits = useMemo(
     () => (limitMonth ? limitProgress(transactions, limits, limitMonth) : []),
     [transactions, limits, limitMonth]
@@ -266,9 +267,13 @@ export default function Overview({
         }
       >
         {partners.length ? (
-          <ul className="space-y-3.5">
+          <ul ref={partnerList} className="space-y-3.5">
             {partners.map((partner) => (
-              <li key={partner.name} className="flex items-center gap-3">
+              <li
+                key={partner.name}
+                data-rank={partner.name}
+                className="relative flex items-center gap-3"
+              >
                 <span className="disc text-lg font-light" aria-hidden="true">
                   {partner.name.slice(0, 1).toLocaleUpperCase('hu')}
                 </span>

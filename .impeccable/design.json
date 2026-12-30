@@ -139,17 +139,42 @@
       {
         "name": "state-color",
         "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
-        "purpose": "Hover and state colour changes in the app and lower landing sections; the first landing screen uses 150ms ease."
+        "purpose": "Hover and state colour changes."
       },
       {
-        "name": "value-travel",
-        "value": "400ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "App bars travel from old value to new, and category rows slide to their new rank."
+        "name": "glide",
+        "value": "150ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The chosen point and band move along the trend chart."
       },
       {
         "name": "reveal",
         "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)",
         "purpose": "Answers, confirmations and messages fade in with a 4px drop."
+      },
+      {
+        "name": "menu-mark",
+        "value": "150ms ease-out",
+        "purpose": "The mark in the menu fades in at the opened view."
+      },
+      {
+        "name": "value-travel",
+        "value": "400ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Bars and the balance mark travel to their new value; the donut takes 500ms."
+      },
+      {
+        "name": "draw",
+        "value": "500ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "A new period draws its trend line; on the landing page 900ms cubic-bezier(0.65, 0, 0.35, 1)."
+      },
+      {
+        "name": "arrival",
+        "value": "800-900ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Landing page only: marks run to their value once, when first seen."
+      },
+      {
+        "name": "nudge",
+        "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "A re-sorted row moves 6px from the side it came from."
       }
     ],
     "breakpoints": [
@@ -215,6 +240,7 @@
     "donts": [
       "Don't colour text in a category colour.",
       "Don't add shadows, heavy weights or strong colour outside data.",
+      "Don't count amounts up, or make anyone wait for an animation to read a number.",
       "Don't add an AI coach or bank logos because the picture has them; the product does not."
     ]
   }

@@ -11,9 +11,11 @@ module.exports = {
         out: 'cubic-bezier(0.16, 1, 0.3, 1)',
       },
       keyframes: {
+        fade: { from: { opacity: 0 } },
         reveal: { from: { opacity: 0, transform: 'translateY(-4px)' } },
       },
       animation: {
+        fade: 'fade 150ms ease-out',
         reveal: 'reveal 200ms cubic-bezier(0.16, 1, 0.3, 1)',
       },
       colors: {

@@ -1,4 +1,7 @@
 import clsx from 'clsx';
+import { useMemo } from 'react';
+import useRankMotion from '../../hooks/useRankMotion';
+import useTravel from '../../hooks/useTravel';
 import { OTHER } from '../../lib/colors';
 import { formatDate, formatPercent } from '../../lib/format';
 import Amount, { BigAmount } from './Amount';
@@ -8,6 +11,23 @@ import Donut from './Donut';
 import { Empty, Panel } from './ui';
 
 // The white line marks how much of the income has been spent.
+function SpentMark({ spent }) {
+  const mark = useTravel('transform', `translateX(${spent * 100}%)`, {
+    duration: 400,
+    arrival: { from: 'translateX(0%)', duration: 900 },
+  });
+  return (
+    <span
+      ref={mark}
+      aria-hidden="true"
+      className="absolute inset-x-0 bottom-0 h-8"
+      style={{ transform: `translateX(${spent * 100}%)` }}
+    >
+      <span className="absolute -left-px h-full w-0.5 bg-white" />
+    </span>
+  );
+}
+
 export function BalanceCard({ sums, className }) {
   const spent = sums.income > 0 ? Math.min(sums.expense / sums.income, 1) : null;
   return (
@@ -32,13 +52,7 @@ export function BalanceCard({ sums, className }) {
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-4 bg-gradient-to-r from-[#c79fc6] via-[#aea9cf] to-[#8dbbd2]"
       />
-      {spent !== null && (
-        <span
-          aria-hidden="true"
-          className="absolute bottom-0 h-8 w-0.5 bg-white"
-          style={{ left: `calc(${spent * 100}% - 1px)` }}
-        />
-      )}
+      {spent !== null && <SpentMark spent={spent} />}
     </section>
   );
 }
@@ -60,6 +74,27 @@ export const Tile = ({ icon: Icon, color, label, value, note }) => (
 
 // A donut with its list. Small categories fold into one part and open into a full list.
 export function SpendingCard({ groups, colorOf, total, note, className, plain }) {
+  const rest = useMemo(
+    () => groups.filter((group) => colorOf(group.name) === OTHER),
+    [groups, colorOf]
+  );
+  const parts = useMemo(() => {
+    const own = groups.filter((group) => colorOf(group.name) !== OTHER);
+    return [
+      ...own.map((group) => ({ ...group, color: colorOf(group.name) })),
+      ...(rest.length
+        ? [
+            {
+              name: 'Egyéb',
+              amount: rest.reduce((sum, group) => sum + group.amount, 0),
+              share: rest.reduce((sum, group) => sum + group.share, 0),
+              color: OTHER,
+            },
+          ]
+        : []),
+    ];
+  }, [groups, colorOf, rest]);
+  const list = useRankMotion(parts);
   if (!groups.length) {
     return (
       <Panel title="Kiadások" className={className}>
@@ -67,21 +102,6 @@ export function SpendingCard({ groups, colorOf, total, note, className, plain })
       </Panel>
     );
   }
-  const own = groups.filter((group) => colorOf(group.name) !== OTHER);
-  const rest = groups.filter((group) => colorOf(group.name) === OTHER);
-  const parts = [
-    ...own.map((group) => ({ ...group, color: colorOf(group.name) })),
-    ...(rest.length
-      ? [
-          {
-            name: 'Egyéb',
-            amount: rest.reduce((sum, group) => sum + group.amount, 0),
-            share: rest.reduce((sum, group) => sum + group.share, 0),
-            color: OTHER,
-          },
-        ]
-      : []),
-  ];
   return (
     <section
       className={clsx(
@@ -97,9 +117,13 @@ export function SpendingCard({ groups, colorOf, total, note, className, plain })
       <div
         className={clsx('relative mt-5', !plain && 'md:flex md:items-center md:gap-8')}
       >
-        <ul className="relative z-10 space-y-3">
+        <ul ref={list} className="relative z-10 space-y-3">
           {parts.map((part) => (
-            <li key={part.name} className="flex items-center gap-3">
+            <li
+              key={part.name}
+              data-rank={part.name}
+              className="relative flex items-center gap-3"
+            >
               <CategoryIcon name={part.name} color={part.color} />
               <span>
                 <span className="block text-sm text-muted">

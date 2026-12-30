@@ -98,7 +98,7 @@ export default function Imports({ imports, isDemo, onFile, busy, onDrop, onDelet
             {confirming ? (
               <>
                 <p className="mb-3 text-sm">
-                  Minden kivonat, módosítás, keret és cél törlődik. Ezt nem lehet
+                  Minden kivonat, módosítás, szabály, keret és cél törlődik. Ezt nem lehet
                   visszavonni.
                 </p>
                 <div className="flex gap-2">

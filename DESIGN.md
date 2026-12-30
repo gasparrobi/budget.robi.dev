@@ -136,7 +136,17 @@ From 1024px the app is one screen with a 20px margin, a sidebar and a 12-column 
 - **Trend chart:** a smooth thin line over a lavender fill, without gridlines. The large amount above it is the value at the chosen point (hover, touch or arrow keys). A table holds every value.
 - **Limit line:** an 8px bar in the category's colour. The dark mark at 80% of the width is the limit; anything past it is `danger`.
 - **Disc:** a 44px pale circle for icons, initials and icon buttons.
+- **Transaction table:** sortable columns; on phones the date and category move under the partner. A selected row is tinted `indigo` at 10%. The black selection bar holds the bulk actions; on phones it covers the menu while something is selected. Every change shows a message with "Visszavonás". Partner rules open in a lighter panel above the table and say how many transactions a new rule would move.
 - **Hidden amounts:** the eye button replaces every amount with "••• Ft" in the page itself.
+
+## Motion
+
+One idea: **money finds its place.** Marks travel to their value; text and amounts are there from the start.
+
+- **Landing page:** each mark plays once, when it is first seen. The balance mark runs to what was spent, the donut fans open, the trend line draws itself and the limit bars run up to their mark. Side by side, the three screens start 150ms apart.
+- **App:** nothing plays on load. Marks move only when a value changes: bars, balance mark and donut in 400–500ms, a new period's chart in 500ms, the chosen point in 150ms. Re-sorted rows stand in their new place at once and give a 6px nudge from the side they came from. The menu mark fades in at the opened view in 150ms.
+- **Easing:** `cubic-bezier(0.16, 1, 0.3, 1)`; no bounce, no loops.
+- **Reduced motion:** marks stand at their value at once. Colour changes stay.
 
 ## Do's and Don'ts
 
@@ -145,4 +155,5 @@ From 1024px the app is one screen with a 20px margin, a sidebar and a 12-column 
 - **Do** write a name or value beside every coloured mark.
 - **Don't** colour text in a category colour.
 - **Don't** add shadows, heavy weights or strong colour outside data.
+- **Don't** count amounts up, or make anyone wait for an animation to read a number.
 - **Don't** add an AI coach or bank logos because the picture has them; the product does not.

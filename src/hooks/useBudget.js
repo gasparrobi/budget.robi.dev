@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { demoState } from '../lib/demo';
 import { mergeImport, readFile, removeImport } from '../lib/importing';
+import { ruleFinder } from '../lib/rules';
 import { clear, emptyState, load, save } from '../lib/storage';
 
 // Drops ?demo from the address, so a reload keeps showing the user's own data.
@@ -41,7 +42,9 @@ export default function useBudget() {
       await readFile(file)
     );
     commit(result.state, false);
-    return result;
+    const id = result.state.imports[result.state.imports.length - 1].id;
+    const added = result.state.transactions.filter((tx) => tx.importIds[0] === id);
+    return { ...result, sorted: added.filter(ruleFinder(result.state.rules)).length };
   };
 
   const editTransactions = (ids, change) => {
@@ -50,6 +53,19 @@ export default function useBudget() {
       edits[id] = { ...edits[id], ...change };
     });
     commit({ ...budget, edits });
+  };
+
+  const setRules = (rules) => commit({ ...budget, rules });
+
+  // Puts back the corrections that these transactions had before a change, and the rules
+  // when those changed.
+  const undoEdits = ({ ids, before, rules = budget.rules }) => {
+    const edits = { ...budget.edits };
+    ids.forEach((id) => {
+      if (before[id]) edits[id] = before[id];
+      else delete edits[id];
+    });
+    commit({ ...budget, edits, rules });
   };
 
   const setLimit = (category, amount) =>
@@ -96,6 +112,8 @@ export default function useBudget() {
     importFile,
     dropImport: (id) => commit(removeImport(budget, id)),
     editTransactions,
+    undoEdits,
+    setRules,
     setLimit,
     removeLimit,
     saveGoal,

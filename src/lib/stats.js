@@ -1,15 +1,25 @@
+import { ruleFinder } from './rules.js';
+
 const sum = (list) => list.reduce((total, tx) => total + tx.amount, 0);
 
-// Applies the user's corrections, then drops what they excluded.
-export const applyEdits = (transactions, edits = {}) =>
-  transactions.map((tx) => ({
+// Applies the user's corrections. An excluded transaction stays in the list without
+// counting; a removed one is gone from the app until it is restored. The bank's row is kept,
+// so a later import of the same transaction does not bring it back. A category comes from
+// the user's own choice first, then from a partner rule, then from the bank.
+export const applyEdits = (transactions, edits = {}, rules = []) => {
+  const findRule = ruleFinder(rules);
+  return transactions.map((tx) => ({
     ...tx,
-    bankCategory: tx.category,
-    category: edits[tx.id]?.category ?? tx.category,
+    bankCategory: tx.bankCategory ?? tx.category,
+    category:
+      edits[tx.id]?.category ?? findRule(tx)?.category ?? tx.bankCategory ?? tx.category,
     excluded: edits[tx.id]?.excluded ?? false,
+    removed: edits[tx.id]?.removed ?? false,
   }));
+};
 
-export const counted = (transactions) => transactions.filter((tx) => !tx.excluded);
+export const counted = (transactions) =>
+  transactions.filter((tx) => !tx.excluded && !tx.removed);
 
 export const monthOf = (tx) => tx.date.slice(0, 7);
 

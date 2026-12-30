@@ -7,6 +7,13 @@ import {
   rowsToTransactions,
 } from '../src/lib/importing.js';
 import * as stats from '../src/lib/stats.js';
+import {
+  NO_FILTERS,
+  countFilters,
+  filterTransactions,
+  sortTransactions,
+} from '../src/lib/filtering.js';
+import { putRule, ruleFinder } from '../src/lib/rules.js';
 import { demoState } from '../src/lib/demo.js';
 import { clear, emptyState, load, save } from '../src/lib/storage.js';
 
@@ -143,4 +150,88 @@ test('demo data covers twelve complete months', () => {
     ['Lakás', 'Vendéglátás', 'Bevásárlás', 'Kocsi']
   );
   assert.deepEqual(demoState(new Date(2026, 11, 29)), state);
+});
+
+test('a removed transaction leaves the totals and stays removed after a new import', () => {
+  const rows = [row('2026-01-05', -500), row('2026-01-06', -100)];
+  const first = mergeImport(emptyState(), { name: 'a', ...rowsToTransactions(rows) });
+  const edits = { [first.state.transactions[0].id]: { removed: true } };
+  const again = mergeImport(
+    { ...first.state, edits },
+    { name: 'b', ...rowsToTransactions(rows) }
+  );
+  const all = stats.applyEdits(again.state.transactions, again.state.edits);
+  assert.equal(again.added, 0);
+  assert.equal(stats.totals(stats.counted(all)).expense, 100);
+  assert.equal(filterTransactions(all, NO_FILTERS).length, 1);
+  assert.equal(filterTransactions(all, { state: 'removed' }).length, 1);
+});
+
+test('filters combine, and sorting keeps equal rows newest first', () => {
+  const { transactions } = rowsToTransactions([
+    row('2026-01-05', -500, 'Bevásárlás', 'Lidl Budapest'),
+    row('2026-01-09', -500, 'Vendéglátás', 'Étterem'),
+    row('2026-02-01', -900, 'Bevásárlás', 'Spar'),
+    row('2026-02-02', 7000, 'Munkabér', 'Cég'),
+  ]);
+  const [lidl, etterem] = transactions;
+  const all = stats.applyEdits(transactions, {
+    [lidl.id]: { category: 'Kocsi' },
+    [etterem.id]: { excluded: true },
+  });
+  const partners = (filters, period) =>
+    filterTransactions(all, filters, period).map((tx) => tx.partner);
+  assert.deepEqual(partners({ query: 'buda LIDL' }), ['Lidl Budapest']);
+  assert.deepEqual(partners({ query: 'ÉTTEREM' }), ['Étterem']);
+  assert.deepEqual(partners({ categories: ['Kocsi', 'Munkabér'] }), [
+    'Lidl Budapest',
+    'Cég',
+  ]);
+  assert.deepEqual(partners({ state: 'moved' }), ['Lidl Budapest']);
+  assert.deepEqual(partners({ state: 'excluded' }), ['Étterem']);
+  assert.deepEqual(partners({ direction: 'out', min: 600 }), ['Spar']);
+  assert.deepEqual(partners({ from: '2026-01-09', to: '2026-02-01' }), [
+    'Étterem',
+    'Spar',
+  ]);
+  assert.deepEqual(partners({ max: 500 }, '2026-01'), ['Lidl Budapest', 'Étterem']);
+  assert.deepEqual(
+    sortTransactions(all, { by: 'amount', down: false }).map((tx) => tx.partner),
+    ['Étterem', 'Lidl Budapest', 'Spar', 'Cég']
+  );
+  assert.equal(countFilters(NO_FILTERS), 0);
+  assert.equal(countFilters({ ...NO_FILTERS, min: 0, categories: ['Kocsi'] }), 2);
+});
+
+test('rules sort old and new transactions, but never what the user sorted', () => {
+  const { transactions } = rowsToTransactions([
+    row('2026-01-05', -500, 'Egyéb', 'LIDL  Budapest 12'),
+    row('2026-01-06', -100, 'Egyéb', 'Lidl Pécs'),
+    row('2026-01-07', 300, 'Egyéb', 'Lidl Pécs'),
+    row('2026-01-08', -50, 'Egyéb', 'Spar'),
+  ]);
+  const rules = [
+    { text: 'lidl', direction: 'out', category: 'Bevásárlás' },
+    { text: 'Lidl Pécs', direction: '', category: 'Utazás' },
+  ];
+  const sorted = stats.applyEdits(transactions, {}, rules);
+  const names = (list) => list.map((tx) => tx.category);
+  assert.deepEqual(names(sorted), ['Bevásárlás', 'Utazás', 'Utazás', 'Egyéb']);
+  assert.equal(sorted[0].bankCategory, 'Egyéb');
+  const edits = { [transactions[0].id]: { category: 'Ajándék' } };
+  assert.equal(stats.applyEdits(transactions, edits, rules)[0].category, 'Ajándék');
+  // Applying again to an already sorted list starts from the bank's category.
+  assert.deepEqual(names(stats.applyEdits(sorted, {}, [])), Array(4).fill('Egyéb'));
+  assert.equal(
+    ruleFinder([{ text: '  ', direction: '', category: 'X' }])(sorted[0]),
+    undefined
+  );
+});
+
+test('a rule with the same text and direction replaces the old one', () => {
+  const first = putRule([], { text: ' Lidl ', direction: 'out', category: 'A' });
+  const second = putRule(first, { text: 'LIDL', direction: 'out', category: 'B' });
+  assert.deepEqual(second, [{ text: 'LIDL', direction: 'out', category: 'B' }]);
+  assert.equal(putRule(second, { text: 'LIDL', direction: '', category: 'C' }).length, 2);
+  assert.deepEqual(load(fakeStore({ 'budget.v1': '{"limits":{}}' })).rules, []);
 });

@@ -31,7 +31,8 @@ export default function LimitLine({ item, color, children }) {
   // The bar reaches the station first, then the overspend runs past it.
   const overspend = useTravel('clipPath', uncovered, {
     duration: over ? 200 : 100,
-    delay: over ? 200 : 0,
+    delay: over ? 280 : 0,
+    arrival: { from: 'inset(0px 100% 0px 0px)', duration: 400, delay: 550 },
   });
   const { text, icon: Icon, className } = STATUS[item.status];
   return (

@@ -1,218 +1,327 @@
 import clsx from 'clsx';
 import { useEffect, useMemo, useState } from 'react';
-import { formatDate } from '../../lib/format';
-import { monthOf } from '../../lib/stats';
+import { XMarkIcon } from '@heroicons/react/24/outline';
+import { NO_FILTERS, filterTransactions, sortTransactions } from '../../lib/filtering';
+import { ruleFinder, putRule } from '../../lib/rules';
+import { applyEdits, counted, totals } from '../../lib/stats';
 import Amount from './Amount';
-import CategoryIcon from './CategoryIcon';
-import { Button, Empty, Panel, inputClass } from './ui';
+import CategoryPicker from './CategoryPicker';
+import RulesPanel from './RulesPanel';
+import TransactionFilters from './TransactionFilters';
+import TransactionTable from './TransactionTable';
+import { Button, Empty, Panel } from './ui';
 
 const PAGE = 50;
-const NEW = '__new';
+const NONE = new Set();
+
+const Sums = ({ transactions }) => {
+  const { income, expense } = totals(transactions);
+  return (
+    <>
+      {expense > 0 && (
+        <span className="whitespace-nowrap">
+          Kiadás: <Amount value={expense} />
+        </span>
+      )}
+      {income > 0 && (
+        <span className="whitespace-nowrap">
+          Bevétel: <Amount value={income} />
+        </span>
+      )}
+    </>
+  );
+};
+
+const doneText = (change, count) => {
+  if (change.category) return `${count} tranzakció ide került: ${change.category}.`;
+  if (change.removed) {
+    return `${count} tranzakció törölve. A „Törölt” állapotnál később is visszaállíthatod.`;
+  }
+  if (change.removed === false) return `${count} tranzakció visszaállítva.`;
+  return change.excluded
+    ? `${count} tranzakció kihagyva, nem számít bele az összegekbe.`
+    : `${count} tranzakció újra beleszámít.`;
+};
 
 export default function Transactions({
   transactions,
   period,
   categories,
   colorOf,
+  edits,
+  rules,
   onEdit,
+  onRules,
+  onUndo,
 }) {
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('');
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const [sort, setSort] = useState({ by: 'date', down: true });
   const [shown, setShown] = useState(PAGE);
-  const [naming, setNaming] = useState(null);
-  const [offer, setOffer] = useState(null);
+  const [picked, setPicked] = useState(NONE);
+  const [done, setDone] = useState(null);
+  const [showRules, setShowRules] = useState(false);
 
-  useEffect(() => setShown(PAGE), [query, category, period]);
+  const list = useMemo(
+    () => sortTransactions(filterTransactions(transactions, filters, period), sort),
+    [transactions, filters, period, sort]
+  );
+  // Only what the filters let through can be selected, so nothing unseen gets changed.
+  const chosen = useMemo(() => list.filter((tx) => picked.has(tx.id)), [list, picked]);
+  const selected = useMemo(() => new Set(chosen.map((tx) => tx.id)), [chosen]);
 
-  const list = useMemo(() => {
-    const text = query.trim().toLocaleLowerCase('hu');
-    return transactions
-      .filter(
-        (tx) =>
-          (period === 'all' || monthOf(tx) === period) &&
-          (!category || tx.category === category) &&
-          (!text || `${tx.partner} ${tx.category}`.toLocaleLowerCase('hu').includes(text))
-      )
-      .sort((a, b) => b.date.localeCompare(a.date));
-  }, [transactions, period, category, query]);
+  useEffect(() => {
+    setShown(PAGE);
+    setPicked(NONE);
+  }, [filters, period]);
 
-  const recategorize = (tx, name) => {
-    onEdit([tx.id], { category: name });
+  const apply = (items, change, offer = null) => {
+    const ids = items.map((tx) => tx.id);
+    const before = Object.fromEntries(ids.map((id) => [id, edits[id]]));
+    onEdit(ids, change);
+    // What leaves the list also leaves the selection, and stays out after an undo.
+    if (change.removed !== undefined) {
+      setPicked(new Set([...selected].filter((id) => !ids.includes(id))));
+    }
+    setDone({ text: doneText(change, items.length), ids, before, offer });
+  };
+
+  const recategorize = (tx, category) => {
     const others = transactions.filter(
       (item) =>
         item.id !== tx.id &&
+        !item.removed &&
         item.partner === tx.partner &&
         item.direction === tx.direction &&
-        item.category !== name
+        item.category !== category
     );
-    setOffer(
-      others.length ? { partner: tx.partner, name, ids: others.map((o) => o.id) } : null
+    // No rule is offered when one already says the same.
+    const wantsRule = ruleFinder(rules)(tx)?.category !== category;
+    apply(
+      [tx],
+      { category },
+      others.length || wantsRule ? { tx, category, others, wantsRule } : null
     );
-    setNaming(null);
   };
+
+  const changeRules = (next, text) => {
+    const moved = applyEdits(transactions, edits, next).filter(
+      (tx, index) => tx.category !== transactions[index].category
+    ).length;
+    onRules(next);
+    setDone({
+      text: `${text} ${
+        moved ? `${moved} tranzakció került át.` : 'Most egy tranzakció sem változott.'
+      }`,
+      ids: [],
+      before: {},
+      rules,
+    });
+  };
+
+  const inTrash = filters.state === 'removed';
+  const allExcluded = chosen.length > 0 && chosen.every((tx) => tx.excluded);
+  const dark = 'rounded-full px-4 min-h-[44px] text-[15px] focus-visible:outline-white';
 
   return (
     <Panel>
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row">
-        <input
-          type="search"
-          aria-label="Keresés partnerre vagy kategóriára"
-          placeholder="Partner vagy kategória"
-          className={`${inputClass} sm:max-w-xs`}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-        <select
-          aria-label="Szűrés kategóriára"
-          className={`${inputClass} sm:max-w-[220px]`}
-          value={category}
-          onChange={(event) => setCategory(event.target.value)}
-        >
-          <option value="">Minden kategória</option>
-          {categories.map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-      </div>
+      <TransactionFilters
+        filters={filters}
+        categories={categories}
+        sort={sort}
+        onChange={setFilters}
+        onSort={setSort}
+      />
 
-      {offer && (
-        <div
-          role="status"
-          className="mb-5 flex animate-reveal flex-wrap items-center justify-between gap-3 rounded-[22px] bg-white/70 px-5 py-3 text-sm"
-        >
-          <p>
-            <strong>{offer.partner}</strong> még {offer.ids.length} tranzakcióban
-            szerepel. Azok is ebbe a kategóriába kerüljenek: <strong>{offer.name}</strong>
-            ?
-          </p>
-          <div className="flex gap-2">
-            <Button variant="quiet" onClick={() => setOffer(null)}>
-              Csak ez az egy
-            </Button>
-            <Button
-              variant="primary"
-              onClick={() => {
-                onEdit(offer.ids, { category: offer.name });
-                setOffer(null);
-              }}
-            >
-              Mind áthelyezése
-            </Button>
-          </div>
+      <Button
+        variant="quiet"
+        aria-expanded={showRules}
+        className="float-right -mr-3 -mt-3 !px-3"
+        onClick={() => setShowRules(!showRules)}
+      >
+        Partnerszabályok{rules.length > 0 && ` (${rules.length})`}
+      </Button>
+      {showRules && (
+        <div className="clear-right">
+          <RulesPanel
+            transactions={transactions}
+            edits={edits}
+            rules={rules}
+            categories={categories}
+            onRules={changeRules}
+          />
         </div>
       )}
+      <p className="mb-1 flex flex-wrap gap-x-5 text-sm tabular-nums text-muted">
+        <span className="text-ink">{list.length} tranzakció</span>
+        <Sums transactions={inTrash ? list : counted(list)} />
+      </p>
 
       {list.length ? (
-        <ul>
-          {list.slice(0, shown).map((tx, index) => (
-            <li key={tx.id}>
-              {list[index - 1]?.date !== tx.date && (
-                <h2
-                  className={clsx(
-                    'flex items-center gap-4 pb-1 text-sm font-normal text-muted after:h-px after:flex-1 after:bg-line',
-                    index > 0 && 'pt-4'
-                  )}
-                >
-                  {formatDate(tx.date)}
-                </h2>
-              )}
-              <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 py-2 md:grid-cols-[1fr_230px_140px_110px]">
-                <span
-                  className={clsx(
-                    'flex min-w-0 items-center gap-3',
-                    tx.excluded && 'text-muted'
-                  )}
-                >
-                  <CategoryIcon name={tx.category} color={colorOf(tx.category)} />
-                  <span className="min-w-0">
-                    <span className="block truncate" title={tx.partner}>
-                      {tx.partner}
-                    </span>
-                    {tx.excluded && (
-                      <span className="text-sm text-muted">nem számít bele</span>
-                    )}
-                  </span>
-                </span>
-
-                <span className="order-3 ml-11 md:order-none md:ml-0">
-                  {naming === tx.id ? (
-                    <form
-                      onSubmit={(event) => {
-                        event.preventDefault();
-                        const name = new FormData(event.currentTarget).get('name').trim();
-                        if (name) recategorize(tx, name);
-                      }}
-                    >
-                      <input
-                        name="name"
-                        autoFocus
-                        required
-                        maxLength={40}
-                        aria-label="Új kategória neve"
-                        placeholder="Új kategória, majd Enter"
-                        className={inputClass}
-                        onBlur={() => setNaming(null)}
-                        onKeyDown={(event) => event.key === 'Escape' && setNaming(null)}
-                      />
-                    </form>
-                  ) : (
-                    <select
-                      aria-label={`Kategória: ${tx.partner}, ${formatDate(tx.date)}`}
-                      className={`${inputClass} !bg-transparent !pl-3 text-muted hover:!bg-white/60 focus:!bg-white`}
-                      value={tx.category}
-                      onChange={(event) =>
-                        event.target.value === NEW
-                          ? setNaming(tx.id)
-                          : recategorize(tx, event.target.value)
-                      }
-                    >
-                      {categories.map((name) => (
-                        <option key={name}>{name}</option>
-                      ))}
-                      <option value={NEW}>Új kategória…</option>
-                    </select>
-                  )}
-                </span>
-
-                <span
-                  className={clsx(
-                    'text-right font-normal tabular-nums',
-                    tx.excluded && 'text-muted line-through',
-                    !tx.excluded && tx.direction === 'in' && 'text-ok'
-                  )}
-                >
-                  {tx.direction === 'in' ? '+' : '−'}
-                  <Amount value={tx.amount} />
-                </span>
-
-                <span className="order-4 text-right md:order-none">
-                  <Button
-                    variant="quiet"
-                    className="-mr-3 !px-3 !font-normal !text-muted no-underline hover:!text-ink"
-                    aria-label={`${tx.excluded ? 'Visszavétel' : 'Kihagyás'}: ${
-                      tx.partner
-                    }, ${formatDate(tx.date)}`}
-                    onClick={() => onEdit([tx.id], { excluded: !tx.excluded })}
-                  >
-                    {tx.excluded ? 'Visszavétel' : 'Kihagyás'}
-                  </Button>
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <TransactionTable
+          rows={list.slice(0, shown)}
+          total={list.length}
+          sort={sort}
+          onSort={setSort}
+          selected={selected}
+          onSelect={(ids, on) => {
+            const next = new Set(selected);
+            ids.forEach((id) => (on ? next.add(id) : next.delete(id)));
+            setPicked(next);
+          }}
+          onSelectAll={(on) => setPicked(on ? new Set(list.map((tx) => tx.id)) : NONE)}
+          categories={categories}
+          colorOf={colorOf}
+          onCategory={recategorize}
+          onChange={apply}
+        />
       ) : (
         <Empty>
-          Nincs a szűrésnek megfelelő tranzakció. Próbálj másik időszakot vagy keresést.
+          {inTrash
+            ? 'Nincs törölt tranzakció ebben a szűrésben.'
+            : 'Nincs a szűrésnek megfelelő tranzakció. Próbálj másik időszakot vagy keresést.'}
         </Empty>
       )}
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
-        <p>
-          {Math.min(shown, list.length)} / {list.length} tranzakció
-        </p>
-        {list.length > shown && (
+      {list.length > shown && (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+          <p>
+            {shown} / {list.length} látszik
+          </p>
           <Button onClick={() => setShown(shown + PAGE)}>Továbbiak mutatása</Button>
+        </div>
+      )}
+
+      {/* On phones the selection bar takes the place of the menu until it is closed. */}
+      <div
+        className={clsx(
+          'fixed inset-x-3 z-30 space-y-2 lg:sticky lg:bottom-8 lg:mt-5',
+          chosen.length
+            ? 'bottom-[max(12px,env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(84px+env(safe-area-inset-bottom))]'
+        )}
+      >
+        <div role="status">
+          {done && (
+            <div className="flex animate-reveal flex-wrap items-center gap-x-4 gap-y-1 rounded-panel bg-white py-2 pl-5 pr-2 text-sm shadow-[0_12px_32px_rgb(8_8_12/0.16)]">
+              <p className="min-w-0 flex-1 py-1">
+                {done.text}
+                {done.offer?.others.length > 0 && (
+                  <>
+                    {' '}
+                    <strong className="font-medium">
+                      {done.offer.tx.partner}
+                    </strong> még {done.offer.others.length} tranzakcióban szerepel.
+                  </>
+                )}
+              </p>
+              <div className="ml-auto flex flex-wrap justify-end max-[639px]:order-2 max-[639px]:w-full">
+                {done.offer?.wantsRule && (
+                  <Button
+                    variant="primary"
+                    onClick={() => {
+                      const { tx, category } = done.offer;
+                      changeRules(
+                        putRule(rules, {
+                          text: tx.partner,
+                          direction: tx.direction,
+                          category,
+                        }),
+                        `Szabály elmentve: ${tx.partner} → ${category}.`
+                      );
+                    }}
+                  >
+                    Mindig ide kerüljön
+                  </Button>
+                )}
+                {done.offer?.others.length > 0 && (
+                  <Button
+                    variant="quiet"
+                    onClick={() =>
+                      apply(done.offer.others, { category: done.offer.category })
+                    }
+                  >
+                    Azokat is áthelyezem
+                  </Button>
+                )}
+                <Button
+                  variant="quiet"
+                  onClick={() => {
+                    onUndo(done);
+                    setDone(null);
+                  }}
+                >
+                  Visszavonás
+                </Button>
+              </div>
+              <Button
+                variant="quiet"
+                className="self-start !px-3 max-[639px]:order-1"
+                aria-label="Üzenet bezárása"
+                onClick={() => setDone(null)}
+              >
+                <XMarkIcon className="h-5 w-5" aria-hidden="true" />
+              </Button>
+            </div>
+          )}
+        </div>
+        {chosen.length > 0 && (
+          <div
+            role="group"
+            aria-label="Műveletek a kijelölt tranzakciókkal"
+            className="flex animate-reveal flex-wrap items-center gap-x-1 gap-y-2 rounded-panel bg-black p-2 pl-5 text-white"
+          >
+            <p className="mr-auto flex min-w-0 flex-wrap gap-x-4 py-1 text-[15px] tabular-nums">
+              {chosen.length} kijelölve
+              <span className="flex flex-wrap gap-x-4 text-white/75">
+                <Sums transactions={chosen} />
+              </span>
+            </p>
+            <button
+              type="button"
+              aria-label="Kijelölés megszüntetése"
+              className={`${dark} order-1 !px-3 hover:bg-white/[0.16] sm:order-last`}
+              onClick={() => setPicked(NONE)}
+            >
+              <XMarkIcon className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <div className="order-2 flex w-full flex-wrap items-center gap-1 sm:order-1 sm:w-auto">
+              {inTrash ? (
+                <button
+                  type="button"
+                  className={`${dark} bg-white text-ink hover:bg-white/80`}
+                  onClick={() => apply(chosen, { removed: false })}
+                >
+                  Visszaállítás
+                </button>
+              ) : (
+                <>
+                  <div className="min-w-0 grow basis-[150px] text-ink sm:w-[210px] sm:grow-0 sm:basis-auto">
+                    <CategoryPicker
+                      label="A kijelöltek új kategóriája"
+                      placeholder="Áthelyezés ide…"
+                      categories={categories}
+                      className="!bg-white"
+                      onPick={(category) => apply(chosen, { category })}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    className={`${dark} hover:bg-white/[0.16]`}
+                    onClick={() => apply(chosen, { excluded: !allExcluded })}
+                  >
+                    {allExcluded ? 'Visszavétel' : 'Kihagyás'}
+                  </button>
+                  <button
+                    type="button"
+                    className={`${dark} hover:bg-white/[0.16]`}
+                    onClick={() => apply(chosen, { removed: true })}
+                  >
+                    Törlés
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
         )}
       </div>
     </Panel>

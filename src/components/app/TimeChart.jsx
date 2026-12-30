@@ -1,4 +1,5 @@
 import { useContext, useEffect, useId, useRef, useState } from 'react';
+import useArrival from '../../hooks/useArrival';
 import { INK } from '../../lib/colors';
 import { formatFt } from '../../lib/format';
 import { BigAmount, HideContext, useAmount } from './Amount';
@@ -26,6 +27,57 @@ const smooth = (points) => {
     } ${x},${y}`;
   }, `M${points[0]}`);
 };
+
+// One line with its area. The line draws itself from the first point to the last.
+function Curve({ item, path, base, fill, now }) {
+  const duration = now ? 500 : 900;
+  const line = useArrival(
+    [
+      { strokeDasharray: '1 1', strokeDashoffset: 1 },
+      { strokeDasharray: '1 1', strokeDashoffset: 0 },
+    ],
+    { now, duration, ...(now ? {} : { easing: 'cubic-bezier(0.65, 0, 0.35, 1)' }) }
+  );
+  const area = useArrival([{ opacity: 0 }, { opacity: 1 }], {
+    now,
+    duration: duration * 0.4,
+    delay: now ? 80 : duration * 0.75,
+  });
+  return (
+    <g>
+      <path
+        ref={area}
+        d={
+          item.kind === 'area'
+            ? `${smooth(path)}L${path[path.length - 1][0]},${base}L${path[0][0]},${base}Z`
+            : undefined
+        }
+        fill={fill}
+      />
+      <path
+        ref={line}
+        d={smooth(path)}
+        pathLength={1}
+        fill="none"
+        stroke={item.color}
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </g>
+  );
+}
+
+// The band and points at the chosen place. They glide, so the eye can follow the pointer.
+const glide = 'transition-transform duration-150 ease-out';
+function Marks({ children, now }) {
+  const marks = useArrival([{ opacity: 0 }, { opacity: 1 }], {
+    now,
+    duration: 200,
+    delay: now ? 150 : 800,
+  });
+  return <g ref={marks}>{children}</g>;
+}
 
 // Series: { id, name, kind: 'area' | 'line', color, values }. The first series leads: the
 // large amount above the chart is its value at the chosen point.
@@ -65,6 +117,16 @@ export default function TimeChart({
   const y = (value) => base - (value / max) * (base - TOP);
   const labelEvery = Math.max(1, Math.ceil(46 / (band || 1)));
   const marked = lead.values[focus] !== null;
+  const top = y(lead.values[focus] ?? 0);
+
+  // Another period is another chart: it draws itself again, but not on the first load.
+  const chartKey = points[0]?.title;
+  const shown = useRef(chartKey);
+  const swapped = useRef(false);
+  if (shown.current !== chartKey) {
+    shown.current = chartKey;
+    swapped.current = true;
+  }
 
   const selectAt = (event) => {
     const offset = event.clientX - event.currentTarget.getBoundingClientRect().left;
@@ -136,57 +198,56 @@ export default function TimeChart({
               );
               if (!path.length) return null;
               return (
-                <g key={item.id}>
-                  {item.kind === 'area' && (
-                    <path
-                      d={`${smooth(path)}L${path[path.length - 1][0]},${base}L${
-                        path[0][0]
-                      },${base}Z`}
-                      fill={`url(#${fade})`}
-                    />
-                  )}
-                  <path
-                    d={smooth(path)}
-                    fill="none"
-                    stroke={item.color}
-                    strokeWidth={1.6}
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                  />
-                </g>
+                <Curve
+                  key={`${chartKey}-${item.id}`}
+                  item={item}
+                  path={path}
+                  base={base}
+                  fill={`url(#${fade})`}
+                  now={swapped.current}
+                />
               );
             })}
             {marked && (
-              <g>
+              <Marks key={chartKey} now={swapped.current}>
                 <rect
-                  x={x(focus) - Math.max(band, 14) / 2}
-                  y={y(lead.values[focus])}
+                  x={-Math.max(band, 14) / 2}
                   width={Math.max(band, 14)}
-                  height={base - y(lead.values[focus])}
+                  height={1}
                   fill="#fff"
                   opacity={0.4}
+                  className={glide}
+                  style={{
+                    transform: `translate(${x(focus)}px, ${top}px) scaleY(${base - top})`,
+                  }}
                 />
                 <path
-                  d={`M${x(focus)},${y(lead.values[focus])}V${base}`}
+                  d={`M0,${top}V${base}`}
                   stroke={INK}
                   strokeOpacity={0.35}
                   strokeDasharray="2 3"
+                  className={glide}
+                  style={{ transform: `translate(${x(focus)}px, 0px)` }}
                 />
                 {series.map(
                   (item) =>
                     item.values[focus] !== null && (
                       <circle
                         key={item.id}
-                        cx={x(focus)}
-                        cy={y(item.values[focus])}
                         r={4.5}
                         fill="#fff"
                         stroke={item.color}
                         strokeWidth={1.6}
+                        className={glide}
+                        style={{
+                          transform: `translate(${x(focus)}px, ${y(
+                            item.values[focus]
+                          )}px)`,
+                        }}
                       />
                     )
                 )}
-              </g>
+              </Marks>
             )}
             {points.map(
               (point, index) =>
