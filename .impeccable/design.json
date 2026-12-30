@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-30T08:00:00Z",
+  "title": "Design System: Budget",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#08080c"
+      },
+      "black": {
+        "role": "primary",
+        "displayName": "Black",
+        "canonical": "#000000"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#4f545d"
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft",
+        "canonical": "#747982"
+      },
+      "backdrop": {
+        "role": "neutral",
+        "displayName": "Backdrop",
+        "canonical": "#b3b9c1"
+      },
+      "screen-top": {
+        "role": "neutral",
+        "displayName": "Screen Top",
+        "canonical": "#e0e2e4"
+      },
+      "screen-bottom": {
+        "role": "neutral",
+        "displayName": "Screen Bottom",
+        "canonical": "#c9cdd5"
+      },
+      "screen-pink": {
+        "role": "neutral",
+        "displayName": "Screen Pink",
+        "canonical": "#cec6d2"
+      },
+      "screen-blue": {
+        "role": "neutral",
+        "displayName": "Screen Blue",
+        "canonical": "#bfccd6"
+      },
+      "indigo": {
+        "role": "secondary",
+        "displayName": "Indigo",
+        "canonical": "#635bdd"
+      },
+      "pink": {
+        "role": "secondary",
+        "displayName": "Pink",
+        "canonical": "#e86a9b"
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "Green",
+        "canonical": "#66bd42"
+      },
+      "sky": {
+        "role": "secondary",
+        "displayName": "Sky",
+        "canonical": "#4aaee0"
+      },
+      "other": {
+        "role": "neutral",
+        "displayName": "Other",
+        "canonical": "#9298a3"
+      },
+      "ok": {
+        "role": "tertiary",
+        "displayName": "Ok",
+        "canonical": "#0b5f3c"
+      },
+      "warn": {
+        "role": "tertiary",
+        "displayName": "Warn",
+        "canonical": "#704a00"
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Danger",
+        "canonical": "#a3224a"
+      },
+      "danger-dark": {
+        "role": "tertiary",
+        "displayName": "Danger Dark",
+        "canonical": "#7d1636"
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The landing headline."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Landing section headings."
+      },
+      "view-title": {
+        "displayName": "View Title",
+        "purpose": "The page heading in the app."
+      },
+      "balance": {
+        "displayName": "Balance",
+        "purpose": "The balance."
+      },
+      "amount": {
+        "displayName": "Amount",
+        "purpose": "The large amount on a card."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Secondary text and status."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "state-color",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Hover and state colour changes."
+      },
+      {
+        "name": "glide",
+        "value": "150ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The chosen point and band move along the trend chart."
+      },
+      {
+        "name": "reveal",
+        "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Answers, confirmations and messages fade in with a 4px drop."
+      },
+      {
+        "name": "menu-mark",
+        "value": "150ms ease-out",
+        "purpose": "The mark in the menu fades in at the opened view."
+      },
+      {
+        "name": "value-travel",
+        "value": "400ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Bars and the balance mark travel to their new value; the donut takes 500ms."
+      },
+      {
+        "name": "draw",
+        "value": "500ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "A new period draws its trend line; on the landing page 900ms cubic-bezier(0.65, 0, 0.35, 1)."
+      },
+      {
+        "name": "arrival",
+        "value": "800-900ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Landing page only: marks run to their value once, when first seen."
+      },
+      {
+        "name": "nudge",
+        "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "A re-sorted row moves 6px from the side it came from."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action.",
+      "html": "<button class=\"ds-p\">Keret beállítása</button>",
+      "css": ".ds-p{font-family:Outfit,system-ui,sans-serif;min-height:44px;padding:0 20px;border:0;border-radius:9999px;font-size:15px;cursor:pointer;background:#000;color:#fff}.ds-p:hover{background:rgb(8 8 12 / .8)}.ds-p:focus-visible{outline:2px solid #635bdd;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A second choice.",
+      "html": "<button class=\"ds-s\">Mégse</button>",
+      "css": ".ds-s{font-family:Outfit,system-ui,sans-serif;min-height:44px;padding:0 20px;border:0;border-radius:9999px;font-size:15px;cursor:pointer;background:rgb(255 255 255 / .7);color:#08080c}.ds-s:hover{background:#fff}.ds-s:focus-visible{outline:2px solid #635bdd;outline-offset:2px}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Glass on the screen surface.",
+      "html": "<div class=\"ds-w\"><section class=\"ds-g\"><h2>Havi kiadás</h2><p>407 000 <span>Ft</span></p></section></div>",
+      "css": ".ds-w{padding:20px;background:linear-gradient(#e0e2e4,#c9cdd5)}.ds-g{font-family:Outfit,system-ui,sans-serif;padding:24px;border-radius:28px;background:rgb(255 255 255 / .4);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .3);color:#08080c}.ds-g h2{margin:0;font-size:18px;font-weight:300;color:#4f545d}.ds-g p{margin:4px 0 0;font-size:40px;font-weight:300;letter-spacing:-.02em}.ds-g span{color:#747982}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Glass in Soft Light",
+    "overview": "The style follows a reference picture the user supplied and asked to match exactly: three phone screens of a finance app on a blurred grey, pink and blue light. Everything sits on large rounded glass panels. Text is black or grey, set in one light geometric font. Strong colour appears only in data.\n\nThe app and the landing page share it. The landing page shows three phone screens made of the app's own cards with its own demo data.",
+    "keyCharacteristics": [
+      "Glass panels on soft light",
+      "Two-tone headings",
+      "Black for the main action",
+      "Strong colour only in data"
+    ],
+    "rules": [],
+    "dos": [
+      "Do use the shared cards on the landing page, so it never shows something the app does not have.",
+      "Do keep demo figures labelled as demo data.",
+      "Do write a name or value beside every coloured mark."
+    ],
+    "donts": [
+      "Don't colour text in a category colour.",
+      "Don't add shadows, heavy weights or strong colour outside data.",
+      "Don't count amounts up, or make anyone wait for an animation to read a number.",
+      "Don't add an AI coach or bank logos because the picture has them; the product does not."
+    ]
+  }
+}

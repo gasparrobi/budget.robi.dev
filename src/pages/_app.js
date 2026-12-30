@@ -1,35 +1,16 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import Layout from '../layouts/Layout';
+import Script from 'next/script';
 import '../styles/globals.scss';
-import { AppContext } from '../context/AppContext';
 
-function MyApp({ Component, pageProps, router }) {
-  const { pathname } = router;
-  const [isAmountHidden, setIsAmountHidden] = useState(false);
-
+export default function App({ Component, pageProps }) {
   return (
-    <AppContext.Provider
-      value={{
-        isAmountHidden,
-        setIsAmountHidden,
-      }}
-    >
-      <Layout>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={pathname}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ type: 'tween' }}
-          >
-            <Component {...pageProps} />
-          </motion.div>
-        </AnimatePresence>
-      </Layout>
-    </AppContext.Provider>
+    <>
+      {process.env.STATS_URL && (
+        <Script
+          data-website-id={process.env.STATS_WEBSITE_ID}
+          src={process.env.STATS_URL}
+        />
+      )}
+      <Component {...pageProps} />
+    </>
   );
 }
-
-export default MyApp;
